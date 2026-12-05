@@ -63,7 +63,7 @@ test('turning the dial re-voices a held chord without retriggering shared notes'
   const { inst, log, sounding } = rig();
   inst.pressKey(2);
   const before = log.length;
-  inst.set('ext', 2);
+  inst.set('ext', 3);
   assert.equal(inst.active.chord.symbol, 'Dm9');
   const added = log.slice(before).filter((e) => e.on && e.module === 'pad');
   assert.ok(added.length >= 1 && added.length < sounding('pad').length);
@@ -156,7 +156,7 @@ test('the looper records a progression to whole bars and plays it back', () => {
 test('normalised values map onto every kind of parameter', () => {
   const { inst } = rig();
   inst.setNormalized('ext', 1);
-  assert.equal(inst.state.ext, 3);
+  assert.equal(inst.state.ext, 5);
   inst.setNormalized('spread', 0);
   assert.equal(inst.state.spread, 'close');
   inst.setNormalized('arp.on', 0.9);

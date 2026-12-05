@@ -37,7 +37,7 @@ export const PARAMS = {
   'tonic': int(0, 11, 'Home key'),
   'minor': bool('Minor'),
   'layout': pick(['static', 'real'], 'Layout'),
-  'ext': int(0, 3, 'Extensions'),
+  'ext': int(0, 5, 'Extensions'),
   'altLock': bool('Shift lock'),
   'hold': bool('Hold'),
   'voicing': int(48, 72, 'Voicing'),
@@ -68,7 +68,7 @@ for (const m of MODULES) {
 
 export function defaultState() {
   return {
-    tonic: 0, minor: false, layout: 'static', ext: 1, altLock: false, hold: false,
+    tonic: 0, minor: false, layout: 'static', ext: 2, altLock: false, hold: false,
     voicing: 60, spread: 'open', tempo: 96, swing: 0,
     keys: { on: true, vol: 0.8, tone: 0.5, octave: 0, sound: 'tines' },
     bass: { on: true, vol: 0.75, tone: 0.5, octave: 0, sound: 'round', mode: 'linked', pattern: 'pulse' },

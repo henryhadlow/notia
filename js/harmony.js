@@ -23,7 +23,15 @@ export function noteName(pc, flats = true) {
 }
 
 // Chord vocabulary: semitones above the root, in stacking order.
-// These 31 types, in this order, are the chord table shown in Nopia's own video.
+// The first 31 types, in this order, are the chord table shown in Nopia's own video.
+export const NOPIA_TABLE = [
+  'maj', 'maj7', 'maj9', 'maj13', 'maj7#11', 'maj9#11',
+  'm', 'm#5', 'm6', 'm6maj7', 'm6/9', 'm6/11',
+  'm7', 'm7b5', 'm7#5', 'm9', 'm11',
+  '7', '9', '13', '7b9', '7#9', '7b9b13', '7#9b13', '9#11',
+  'sus2', 'sus4', 'sus2/4', '7sus2', '7sus4', '7sus2/4',
+];
+
 export const CHORD_TYPES = {
   'maj': [0, 4, 7],
   'maj7': [0, 4, 7, 11],
@@ -56,35 +64,50 @@ export const CHORD_TYPES = {
   '7sus2': [0, 2, 7, 10],
   '7sus4': [0, 5, 7, 10],
   '7sus2/4': [0, 2, 5, 7, 10],
+
+  // Beyond the table: bare fifths, diminished chords and full thirteenths.
+  'x5': [0, 7],
+  'xb5': [0, 6],
+  'dim': [0, 3, 6],
+  'dim7': [0, 3, 6, 9],
+  'm7b5add11': [0, 3, 6, 10, 17],
+  'm11b5': [0, 3, 6, 10, 14, 17],
+  'm7b5b13': [0, 3, 6, 10, 17, 20],
+  'm13': [0, 3, 7, 10, 14, 17, 21],
+  'maj13#11': [0, 4, 7, 11, 14, 18, 21],
+  '13#11': [0, 4, 7, 10, 14, 18, 21],
+  '13sus4': [0, 5, 7, 10, 14, 21],
 };
 
+const TYPE_LABELS = { 'maj': '', 'x5': '5', 'xb5': '(♭5)', 'dim': '°', 'dim7': '°7', 'm7b5add11': 'm7♭5(11)' };
+
 export function typeLabel(type) {
-  if (type === 'maj') return '';
+  if (type in TYPE_LABELS) return TYPE_LABELS[type];
   return type.replace(/b/g, '♭').replace(/#/g, '♯');
 }
 
-// The four positions of the extensions dial: triad, then three levels of colour.
-export const EXT_LABELS = ['3', '7', '9', '11'];
-export const EXT_NAMES = ['triads', 'sevenths', 'ninths', 'elevenths'];
+// The six positions of the extensions dial.
+export const EXT_LABELS = ['5', '3', '7', '9', '11', '13'];
+export const EXT_NAMES = ['fifths', 'triads', 'sevenths', 'ninths', 'elevenths', 'thirteenths'];
 
-// What each chord family becomes at each dial position. Every entry is one of
-// the 31 types above. A natural 11th clashes with a major third, so at the last
-// position chords with a major third take the 13th or the sharp 11th instead.
+// What each chord family becomes at each dial position.
+// A natural 11th clashes with a major third, so major chords take the sharp
+// 11th there and plain dominants become the "11 chord" (7sus2/4).
 export const LADDERS = {
-  maj: ['maj', 'maj7', 'maj9', 'maj13'],
-  lyd: ['maj', 'maj7', 'maj9', 'maj9#11'], // the sharp 11th is in the key
-  lydB: ['maj', 'maj7', 'maj7#11', 'maj9#11'], // borrowed, and its 9th is outside the key
-  min: ['m', 'm7', 'm9', 'm11'],
-  min6: ['m', 'm6', 'm6/9', 'm6/11'], // a minor chord at rest
-  minB: ['m', 'm6', 'm6/9', 'm6maj7'], // the borrowed minor iv
-  inv: ['m#5', 'm7#5', 'm7#5', 'm7#5'], // a major chord with its third in the bass
-  hdim: ['m7b5', 'm7b5', 'm7b5', 'm7b5'],
-  domMaj: ['maj', '7', '9', '13'], // resolves to a major chord
-  domMin: ['maj', '7', '7b9', '7b9b13'], // resolves to a minor chord
-  domAlt: ['maj', '7', '7#9', '7#9b13'],
-  domLyd: ['maj', '7', '9', '9#11'], // tritone substitutes and backdoor dominants
-  sus: ['sus4', '7sus4', '7sus2/4', '7sus2/4'],
-  sus2: ['sus2', 'sus2/4', '7sus2', '7sus2/4'],
+  maj: ['x5', 'maj', 'maj7', 'maj9', 'maj9#11', 'maj13'],
+  lyd: ['x5', 'maj', 'maj7', 'maj9', 'maj9#11', 'maj13#11'], // the sharp 11th is in the key
+  lydB: ['x5', 'maj', 'maj7', 'maj7#11', 'maj9#11', 'maj13#11'], // borrowed, and its 9th is outside the key
+  min: ['x5', 'm', 'm7', 'm9', 'm11', 'm13'],
+  min6: ['x5', 'm', 'm6', 'm6/9', 'm6/11', 'm6maj7'], // a minor chord at rest, or the borrowed iv
+  inv: ['m#5', 'm#5', 'm7#5', 'm7#5', 'm7#5', 'm7#5'], // a major chord with its third in the bass
+  hdim: ['xb5', 'dim', 'm7b5', 'm7b5add11', 'm11b5', 'm7b5b13'],
+  dim: ['xb5', 'dim', 'dim7', 'dim7', 'dim7', 'dim7'],
+  domMaj: ['x5', 'maj', '7', '9', '7sus2/4', '13'], // resolves to a major chord
+  domMin: ['x5', 'maj', '7', '7b9', '7#9', '7b9b13'], // resolves to a minor chord
+  domAlt: ['x5', 'maj', '7', '7#9', '7#9b13', '7b9b13'],
+  domLyd: ['x5', 'maj', '7', '9', '9#11', '13#11'], // tritone substitutes and backdoor dominants
+  sus: ['x5', 'sus4', '7sus4', '7sus2/4', '7sus2/4', '13sus4'],
+  sus2: ['x5', 'sus2', 'sus2/4', '7sus2', '7sus2/4', '13sus4'],
 };
 
 // Harmonic function, used for colour and the readout.
@@ -112,8 +135,8 @@ const MAJOR = [
   [c(2, 'min', 'ii', 'S'), c(2, 'sus2', 'IIsus', 'S')],
   [c(11, 'domAlt', 'V/iii', 'A', { to: 'iii', third: true }), c(3, 'lyd', '♭III', 'B')],
   [c(4, 'min', 'iii', 'T'), c(4, 'inv', 'I⁶', 'T')],
-  [c(5, 'lyd', 'IV', 'S'), c(5, 'minB', 'iv', 'B')],
-  [c(2, 'domMaj', 'V/V', 'A', { to: 'V', third: true }), c(6, 'hdim', '♯ivø', 'X', { to: 'V' })],
+  [c(5, 'lyd', 'IV', 'S'), c(5, 'min6', 'iv', 'B')],
+  [c(2, 'domMaj', 'V/V', 'A', { to: 'V', third: true }), c(6, 'dim', '♯iv°7', 'X', { to: 'V' })],
   [c(7, 'domMaj', 'V', 'D'), c(7, 'sus', 'Vsus', 'D')],
   [c(4, 'domMin', 'V/vi', 'A', { to: 'vi', third: true }), c(8, 'lydB', '♭VI', 'B')],
   [c(9, 'min', 'vi', 'T'), c(9, 'inv', 'IV⁶', 'S')],
@@ -128,12 +151,12 @@ const MINOR = [
   [c(3, 'maj', '♭III', 'T'), c(3, 'domMaj', 'V/♭VI', 'A', { to: '♭VI' })],
   [c(0, 'domAlt', 'V/iv', 'A', { to: 'iv', third: true }), c(0, 'maj', 'I', 'B', { third: true })],
   [c(5, 'min', 'iv', 'S'), c(5, 'domMaj', 'IV7', 'B')],
-  [c(2, 'domMaj', 'V/V', 'A', { to: 'V', third: true }), c(6, 'hdim', '♯ivø', 'X', { to: 'V' })],
+  [c(2, 'domMaj', 'V/V', 'A', { to: 'V', third: true }), c(6, 'dim', '♯iv°7', 'X', { to: 'V' })],
   [c(7, 'domMin', 'V', 'D'), c(7, 'min', 'v', 'D')],
   [c(8, 'lyd', '♭VI', 'S'), c(8, 'domLyd', '♭VI7', 'X', { to: 'V' })],
   [c(9, 'hdim', 'viø', 'X'), c(9, 'inv', 'IV⁶', 'B')],
   [c(10, 'domMaj', '♭VII', 'D', { to: '♭III' }), c(10, 'sus', '♭VIIsus', 'D')],
-  [c(11, 'hdim', 'viiø', 'D'), c(11, 'inv', 'V⁶', 'D')],
+  [c(11, 'dim', 'vii°7', 'D'), c(11, 'inv', 'V⁶', 'D')],
 ];
 
 export function degreeTable(minor) {
@@ -149,7 +172,7 @@ export function degreeForKey(key, tonic, layout) {
 
 // The chord a key plays.
 //   settings: { tonic 0-11, minor bool, layout 'static'|'real' }
-//   options:  { level 0-3 (dial position), alt bool (Shift) }
+//   options:  { level 0-5 (dial position), alt bool (Shift) }
 export function chordFor(settings, key, { level = 1, alt = false } = {}) {
   const { tonic, minor, layout } = settings;
   const degree = degreeForKey(key, tonic, layout);
@@ -190,10 +213,13 @@ export function chordFor(settings, key, { level = 1, alt = false } = {}) {
   };
 }
 
-// Which chord tones a keyboard player would actually put down:
-// five-note chords and bigger lose the perfect fifth.
+// Which chord tones a keyboard player would actually put down.
+// Big chords lose the perfect fifth, and a 13th chord loses its natural 11th.
 export function voicingIntervals(intervals) {
-  return intervals.length >= 5 ? intervals.filter((x) => x !== 7) : [...intervals];
+  let t = [...intervals];
+  if (t.length >= 5) t = t.filter((x) => x !== 7);
+  if (t.length >= 6 && t.includes(21) && t.includes(17)) t = t.filter((x) => x !== 17);
+  return t;
 }
 
 // Place a chord around a centre pitch. Every note lands in the octave around

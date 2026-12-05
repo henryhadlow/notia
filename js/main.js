@@ -5,7 +5,7 @@ import { AudioEngine } from './audio.js';
 import { Midi } from './midi.js';
 import { buildUI } from './ui.js';
 
-const STORE = 'notia.state.v2'; // v2: the dial went from six positions to four
+const STORE = 'notia.state.v3'; // bumped whenever the dial positions change meaning
 
 const audio = new AudioEngine();
 // One timeline for everything: the audio clock once it exists.
@@ -59,7 +59,7 @@ try {
 
 const CHORD_KEYS = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ'];
 const STRUM_KEYS = ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Comma', 'Period', 'Slash'];
-const DIAL_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4'];
+const DIAL_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'];
 
 let tabbing = false; // true while the person is moving focus with Tab
 window.addEventListener('pointerdown', () => { tabbing = false; }, true);
