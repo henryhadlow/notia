@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notia</title>
+<meta name="description" content="A harmony instrument for the browser. Pick a home key and every key plays a chord that belongs to it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Spline+Sans+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <h1>Notia</h1>
+    <p>harmony instrument</p>
+  </div>
+
+  <div class="readout" id="readout" data-fn="T">
+    <div class="readout-chord" id="chordName">C</div>
+    <div class="readout-meta">
+      <span class="readout-roman" id="chordRoman">I</span>
+      <span id="chordFn">tonic</span>
+      <span class="readout-notes" id="chordNotes"></span>
+    </div>
+  </div>
+
+  <div class="transport">
+    <label class="field" data-learn="tempo">
+      <span>Tempo</span>
+      <input type="number" id="tempo" min="50" max="180" step="1" inputmode="numeric">
+    </label>
+    <button type="button" class="btn" id="tap" data-learn="act:tap">Tap</button>
+    <label class="field field-slider" data-learn="swing">
+      <span>Swing</span>
+      <input type="range" id="swing" min="0" max="0.6" step="0.01">
+    </label>
+  </div>
+
+  <div class="status">
+    <button type="button" class="pill" id="soundPill" data-state="off">Sound off: click or press a key</button>
+    <button type="button" class="pill" id="midiPill" data-state="off">Connect MIDI</button>
+  </div>
+</header>
+
+<main>
+  <div class="stage">
+    <section class="panel builder" aria-labelledby="h-builder">
+      <div class="panel-head">
+        <h2 id="h-builder">Chord builder</h2>
+        <p id="builderHint">Each key is a degree of the home key.</p>
+      </div>
+      <div class="ckeys" id="ckeys"></div>
+    </section>
+
+    <section class="panel shape" aria-labelledby="h-shape">
+      <div class="panel-head"><h2 id="h-shape">Extensions</h2></div>
+      <div class="dial-wrap" data-learn="ext">
+        <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Extensions" aria-valuemin="0" aria-valuemax="5">
+          <div class="dial-knob"><div class="dial-mark"></div></div>
+        </div>
+      </div>
+      <div class="shape-buttons">
+        <button type="button" class="btn btn-big" id="shift" data-learn="act:shift">Shift<small>second chord</small></button>
+        <button type="button" class="btn toggle" id="altLock" data-learn="altLock" aria-pressed="false">Lock</button>
+        <button type="button" class="btn toggle" id="hold" data-learn="hold" aria-pressed="false">Hold</button>
+      </div>
+    </section>
+
+    <section class="panel home" aria-labelledby="h-home">
+      <div class="panel-head"><h2 id="h-home">Home key</h2></div>
+      <div class="tonics" id="tonics" data-learn="tonic"></div>
+      <div class="row">
+        <div class="seg" id="minor" data-learn="minor" role="group" aria-label="Major or minor"></div>
+        <div class="seg" id="layout" data-learn="layout" role="group" aria-label="Keyboard layout"></div>
+      </div>
+      <label class="ctl" data-learn="voicing">
+        <span class="ctl-label">Voicing <output id="voicingOut"></output></span>
+        <input type="range" id="voicing" min="48" max="72" step="1">
+      </label>
+      <div class="seg" id="spread" data-learn="spread" role="group" aria-label="Voicing spread"></div>
+      <div class="bend" id="bend" aria-label="Pitch bend strip"><span class="bend-thumb" id="bendThumb"></span><span class="bend-label">Bend</span></div>
+    </section>
+  </div>
+
+  <section class="panel touch" aria-labelledby="h-strum">
+    <div class="panel-head">
+      <h2 id="h-strum">Strum</h2>
+      <p>Drag across the strings to play the chord one note at a time.</p>
+    </div>
+    <div class="touch-row">
+      <div class="strum" id="strum" aria-label="Strum plate"></div>
+      <div class="basspads">
+        <button type="button" class="btn pad-btn" id="bassRoot" data-learn="act:bassRoot">Bass<strong id="bassRootName">C</strong><small>root</small></button>
+        <button type="button" class="btn pad-btn" id="bassAlt" data-learn="act:bassAlt">Bass<strong id="bassAltName">G</strong><small>alternate</small></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="modules" id="modules"></div>
+
+  <div class="rack">
+    <section class="panel fx" aria-labelledby="h-fx">
+      <div class="panel-head"><h2 id="h-fx">Effects</h2></div>
+      <div class="sliders" id="fx"></div>
+      <button type="button" class="btn" id="repeat" data-learn="act:repeat">Beat repeat<small>hold</small></button>
+    </section>
+
+    <section class="panel looper" aria-labelledby="h-loop">
+      <div class="panel-head">
+        <h2 id="h-loop">Looper</h2>
+        <p id="loopHint">Record, then play your first chord. Recording starts on that chord.</p>
+      </div>
+      <div class="loops" id="loops"></div>
+    </section>
+
+    <section class="panel controller" aria-labelledby="h-midi">
+      <div class="panel-head">
+        <h2 id="h-midi">Controller</h2>
+        <p id="midiStatus">No MIDI connected.</p>
+      </div>
+      <div class="midi-grid">
+        <label class="ctl"><span class="ctl-label">Send notes to</span>
+          <select id="midiOut"><option value="">Nothing (built-in sound only)</option></select>
+        </label>
+        <label class="ctl"><span class="ctl-label">Starting map</span>
+          <select id="midiProfile"></select>
+        </label>
+        <label class="ctl"><span class="ctl-label">Chord keys start at</span>
+          <select id="midiBase"></select>
+        </label>
+      </div>
+      <div class="learn-row">
+        <button type="button" class="btn toggle" id="learn" aria-pressed="false">Learn</button>
+        <p id="learnHint">Turn on Learn, click a control here, then move a knob or hit a pad.</p>
+      </div>
+      <details class="bindings">
+        <summary>Current assignments (<span id="bindCount">0</span>)</summary>
+        <ul id="bindList"></ul>
+      </details>
+    </section>
+  </div>
+
+  <details class="panel help">
+    <summary>Computer keyboard and controller layout</summary>
+    <div class="help-grid">
+      <div>
+        <h3>Computer keyboard</h3>
+        <dl>
+          <dt><kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>T</kbd> <kbd>G</kbd> <kbd>Y</kbd> <kbd>H</kbd> <kbd>U</kbd> <kbd>J</kbd></dt><dd>The twelve chord keys</dd>
+          <dt><kbd>1</kbd> to <kbd>6</kbd></dt><dd>Extensions dial</dd>
+          <dt><kbd>Shift</kbd></dt><dd>Second chord for the next key</dd>
+          <dt><kbd>Space</kbd></dt><dd>Hold on or off</dd>
+          <dt><kbd>Z</kbd> to <kbd>/</kbd></dt><dd>Strum strings 1 to 10</dd>
+          <dt><kbd>K</kbd> <kbd>L</kbd></dt><dd>Bass root and alternate</dd>
+          <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Home key down or up</dd>
+          <dt><kbd>Q</kbd> <kbd>R</kbd></dt><dd>Major or minor, static or real layout</dd>
+          <dt><kbd>O</kbd> <kbd>P</kbd></dt><dd>Voicing lower or higher</dd>
+          <dt><kbd>Esc</kbd></dt><dd>All notes off</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>MIDI keyboard</h3>
+        <dl>
+          <dt>Chord octave</dt><dd>Twelve keys from the note chosen above (C3 by default) play chords</dd>
+          <dt>Octave above</dt><dd>Strum strings, low to high</dd>
+          <dt>Octave below</dt><dd>Sets the home key</dd>
+          <dt>Mod wheel</dt><dd>Extensions dial</dd>
+          <dt>Pitch bend</dt><dd>Bends every module</dd>
+          <dt>Sustain pedal</dt><dd>Hold</dd>
+          <dt>Pads 1 to 8</dt><dd>Bass root, bass alternate, Shift, major or minor, then Keys, Bass, Arp and Pad on or off</dd>
+        </dl>
+        <p>Each module sends on its own channel: Keys 1, Bass 2, Arp 3, Pad 4.</p>
+      </div>
+    </div>
+  </details>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

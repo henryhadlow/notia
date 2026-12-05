@@ -1,0 +1,190 @@
+# Notia
+
+A harmony instrument that runs in the browser. Pick a home key, and each of the
+twelve keys plays a whole chord that belongs to it. A dial adds sevenths,
+ninths, elevenths and thirteenths. Four sound modules (Keys, Bass, Arp, Pad)
+follow whatever chord you play, and a strum plate lets you pick through its
+notes one at a time.
+
+It works with the mouse, a touch screen, the computer keyboard, or a USB MIDI
+controller. It can also send each module to other synths or a DAW over MIDI.
+
+Notia is an independent project. The workflow is inspired by the Nopia MK1
+hardware instrument as described in public coverage; it shares no code, sounds
+or artwork with it, and the chord tables below are this project's own.
+
+## Run it
+
+There is no build step and nothing to install.
+
+```bash
+python3 -m http.server 8080
+```
+
+Then open <http://localhost:8080> in Chrome, Edge or Firefox. (Opening
+`index.html` straight from disk does not work, because browsers will not load
+JavaScript modules from `file://`.)
+
+To host it, turn on GitHub Pages for this repository: Settings, Pages, deploy
+from the `main` branch, root folder. MIDI needs `https://` or `localhost`.
+
+```bash
+npm test
+```
+
+runs the tests for the chord logic and the instrument (Node 20 or later, no
+dependencies).
+
+## How the chords are chosen
+
+**Home key.** Twelve buttons plus a major/minor switch.
+
+**Layout.**
+
+- *Static*: the first key is always the home chord, whatever the home key is,
+  like moving a capo. Learn one shape and it works in all twelve keys.
+- *Real*: each key is its own note. In G major the home chord is on the G key.
+
+**The seven notes of the scale** play the seven chords of the key.
+
+**The five notes outside the scale** play the chord that note most often
+belongs to. In a major key, four of them are the major third of a secondary
+dominant: in C major, G♯ plays E7, which leads to A minor.
+
+**Shift** gives every key a second chord. Shift is read at the moment the key
+goes down; Lock keeps it on.
+
+Major home key, shown in C:
+
+| Key | Chord | Shift |
+|---|---|---|
+| 1 | C (I) | C7, leads to F |
+| ♭2 | A7, leads to Dm | D♭7, tritone substitute |
+| 2 | Dm (ii) | Dsus |
+| ♭3 | B7, leads to Em | E♭, borrowed |
+| 3 | Em (iii) | Esus |
+| 4 | F (IV) | Fm, borrowed |
+| ♯4 | D7, leads to G | F♯ø |
+| 5 | G (V) | Gsus |
+| ♭6 | E7, leads to Am | A♭, borrowed |
+| 6 | Am (vi) | Asus |
+| ♭7 | B♭, borrowed | B♭7, backdoor dominant |
+| 7 | Bø (vii) | B°7 |
+
+Minor home key, shown in C minor:
+
+| Key | Chord | Shift |
+|---|---|---|
+| 1 | Cm (i) | Csus |
+| ♭2 | D♭, Neapolitan | D♭7, tritone substitute |
+| 2 | Dø (ii) | D7, leads to G |
+| ♭3 | E♭ (III) | E♭7, leads to A♭ |
+| 3 | C7, leads to Fm | C major |
+| 4 | Fm (iv) | F7 |
+| ♯4 | D7, leads to G | F♯ø |
+| 5 | G (V) | Gm |
+| ♭6 | A♭ (VI) | A♭7 |
+| 6 | Aø | A°7 |
+| ♭7 | B♭ (VII) | B♭sus |
+| 7 | B°7 | Bø |
+
+**Extensions dial.** Six positions: 5, 3, 7, 9, 11, 13. What gets added depends
+on the chord's job, so the result stays in key where it can:
+
+| Chord kind | 5 | 3 | 7 | 9 | 11 | 13 |
+|---|---|---|---|---|---|---|
+| Major | 5 | maj | maj7 | maj9 | maj9♯11 | maj13♯11 |
+| Minor | 5 | m | m7 | m9 | m11 | m13 |
+| Dominant going to a major chord | 5 | maj | 7 | 9 | 9sus4 | 13 |
+| Dominant going to a minor chord | 5 | maj | 7 | 7♭9 | 7♯9 | 7♭9♭13 |
+| Tritone substitute, backdoor | 5 | maj | 7 | 9 | 9♯11 | 13♯11 |
+| Suspended | 5 | sus4 | 7sus4 | 9sus4 | 9sus4 | 13sus4 |
+| Half-diminished | ♭5 | ° | m7♭5 | m7♭5(11) | m11♭5 | m7♭5♭13 |
+
+**Voicing.** The fader sets the register. Every chord is placed in the octave
+around that point, so changing chord or home key picks the nearest inversion
+instead of jumping the whole shape. Close, Open and Wide set how spread out
+the notes are.
+
+The key colours show harmonic function: tonic, subdominant, dominant, secondary
+dominant, borrowed, chromatic.
+
+## Modules
+
+| Module | What it does | MIDI channel |
+|---|---|---|
+| Keys | Plays the chord when a key goes down. The strum plate also plays through it. | 1 |
+| Bass | Root of the chord. Linked follows the chord, Pads plays only from the two bass pads (root and alternate), Auto plays a pattern in time. | 2 |
+| Arp | Steps through the chord in time: up, down, up and down, random, or pulse. | 3 |
+| Pad | Sustains the chord. Notes shared between two chords keep ringing. | 4 |
+
+Effects: filter, drive, tape wobble, delay, reverb, and a beat repeat you hold.
+
+Looper: three slots. Press Record, then play; recording starts on your first
+chord and its length rounds to whole bars when you press Finish. Press Add
+while it plays to layer more on top. Play on another slot switches at the next
+bar line.
+
+## Using a MIDI controller
+
+Press **Connect MIDI** and allow access. Any class-compliant USB controller
+works. Out of the box:
+
+| On the controller | Does |
+|---|---|
+| Twelve keys from C3 | Chord keys |
+| The octave above | Strum strings |
+| The octave below | Sets the home key |
+| Mod wheel | Extensions dial |
+| Pitch bend | Bends everything |
+| Sustain pedal | Hold |
+| Pads 1 to 8 (notes 36 to 43, channel 10) | Bass root, bass alternate, Shift, major/minor, Keys, Bass, Arp, Pad on or off |
+
+Change where the chord octave starts under Controller. For everything else,
+turn on **Learn**, click any outlined control, then move a knob or hit a pad.
+Assignments are remembered in the browser.
+
+To drive other instruments, choose an output under **Send notes to**. Each
+module sends on its own channel.
+
+### Which controller
+
+A 25-key controller covers a chord octave plus a strum octave, which is all
+the layout needs.
+
+- **Arturia MiniLab 3** is the closest fit: 25 keys, 8 knobs, 4 faders, 8 pads
+  and touch strips for bend and modulation. A fader for voicing and a strip
+  for the extensions dial map well onto this instrument. There is a starting
+  map for it, based on its factory preset; it has not been checked against
+  the hardware, so use Learn to correct anything that is off.
+- **Novation Launchkey Mini 37** if you want a third octave, so the home-key
+  selector, chord keys and strum octave are all reachable at once. No faders.
+- **Akai MPK mini** if you want the cheapest option with real wheels.
+
+## Computer keyboard
+
+| Keys | Does |
+|---|---|
+| A W S E D F T G Y H U J | The twelve chord keys |
+| 1 to 6 | Extensions dial |
+| Shift | Second chord |
+| Space | Hold on or off |
+| Z X C V B N M , . / | Strum strings 1 to 10 |
+| K, L | Bass root, bass alternate |
+| [ and ] | Home key down, up |
+| Q, R | Major/minor, Static/Real |
+| O, P | Voicing lower, higher |
+| Esc | All notes off |
+
+## Code
+
+| File | Contents |
+|---|---|
+| `js/harmony.js` | Chord vocabulary, the degree tables, voicing. Pure functions. |
+| `js/engine.js` | The instrument: settings, modules, scheduler, looper. No browser APIs. |
+| `js/audio.js` | Web Audio synth and effects. |
+| `js/midi.js` | Web MIDI in and out, mappings, Learn. |
+| `js/ui.js`, `js/main.js` | The page and its wiring. |
+
+`window.notia` in the browser console gives you the instrument, synth and MIDI
+objects.

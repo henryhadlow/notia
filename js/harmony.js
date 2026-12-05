@@ -1,0 +1,255 @@
+// Harmony engine: turns "home key + key pressed + extension level" into a chord,
+// and a chord into playable notes. Pure functions, no browser APIs.
+
+export const mod = (n, m) => ((n % m) + m) % m;
+
+const FLAT_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+const SHARP_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+
+// How each of the twelve home keys is named on the selector.
+export const TONIC_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+export const DEGREE_NAMES = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'];
+
+// Home keys whose signature is written in flats.
+const FLAT_MAJOR = new Set([1, 3, 5, 8, 10]);
+const FLAT_MINOR = new Set([0, 2, 3, 5, 7, 10]);
+
+export function prefersFlats(tonic, minor) {
+  return (minor ? FLAT_MINOR : FLAT_MAJOR).has(tonic);
+}
+
+export function noteName(pc, flats = true) {
+  return (flats ? FLAT_NAMES : SHARP_NAMES)[mod(pc, 12)];
+}
+
+// Chord vocabulary: semitones above the root, in stacking order.
+export const CHORD_TYPES = {
+  '5': [0, 7],
+  'b5': [0, 6],
+  'maj': [0, 4, 7],
+  'maj7': [0, 4, 7, 11],
+  'maj9': [0, 4, 7, 11, 14],
+  'maj13': [0, 4, 7, 11, 14, 21],
+  'maj7#11': [0, 4, 7, 11, 18],
+  'maj9#11': [0, 4, 7, 11, 14, 18],
+  'maj13#11': [0, 4, 7, 11, 14, 18, 21],
+  'm': [0, 3, 7],
+  'm#5': [0, 3, 8],
+  'm6': [0, 3, 7, 9],
+  'm6maj7': [0, 3, 7, 9, 11],
+  'm6/9': [0, 3, 7, 9, 14],
+  'm6/11': [0, 3, 7, 9, 17],
+  'm7': [0, 3, 7, 10],
+  'm7#5': [0, 3, 8, 10],
+  'm9': [0, 3, 7, 10, 14],
+  'm11': [0, 3, 7, 10, 14, 17],
+  'm13': [0, 3, 7, 10, 14, 17, 21],
+  'm7b5': [0, 3, 6, 10],
+  'm7b5add11': [0, 3, 6, 10, 17],
+  'm11b5': [0, 3, 6, 10, 14, 17],
+  'm7b5b13': [0, 3, 6, 10, 17, 20],
+  'dim': [0, 3, 6],
+  'dim7': [0, 3, 6, 9],
+  '7': [0, 4, 7, 10],
+  '9': [0, 4, 7, 10, 14],
+  '13': [0, 4, 7, 10, 14, 21],
+  '7b9': [0, 4, 7, 10, 13],
+  '7#9': [0, 4, 7, 10, 15],
+  '7b9b13': [0, 4, 7, 10, 13, 20],
+  '7#9b13': [0, 4, 7, 10, 15, 20],
+  '9#11': [0, 4, 7, 10, 14, 18],
+  '13#11': [0, 4, 7, 10, 14, 18, 21],
+  'sus2': [0, 2, 7],
+  'sus4': [0, 5, 7],
+  'sus2/4': [0, 2, 5, 7],
+  '7sus2': [0, 2, 7, 10],
+  '7sus4': [0, 5, 7, 10],
+  '9sus4': [0, 5, 7, 10, 14],
+  '13sus4': [0, 5, 7, 10, 14, 21],
+};
+
+const TYPE_LABELS = { 'maj': '', 'b5': '(♭5)', 'dim': '°', 'dim7': '°7', 'm7b5add11': 'm7♭5(11)' };
+
+export function typeLabel(type) {
+  if (type in TYPE_LABELS) return TYPE_LABELS[type];
+  return type.replace(/b/g, '♭').replace(/#/g, '♯');
+}
+
+// The six positions of the extensions dial.
+export const EXT_LABELS = ['5', '3', '7', '9', '11', '13'];
+
+// What each chord family becomes at each dial position.
+// The natural 11 clashes with a major third, so major chords take the ♯11 and
+// plain dominants turn into the "11 chord" (9sus4) at that position.
+export const LADDERS = {
+  maj: ['5', 'maj', 'maj7', 'maj9', 'maj9#11', 'maj13#11'],
+  min: ['5', 'm', 'm7', 'm9', 'm11', 'm13'],
+  domMaj: ['5', 'maj', '7', '9', '9sus4', '13'],
+  domMin: ['5', 'maj', '7', '7b9', '7#9', '7b9b13'],
+  domLyd: ['5', 'maj', '7', '9', '9#11', '13#11'],
+  sus: ['5', 'sus4', '7sus4', '9sus4', '9sus4', '13sus4'],
+  hdim: ['b5', 'dim', 'm7b5', 'm7b5add11', 'm11b5', 'm7b5b13'],
+  dim: ['b5', 'dim', 'dim7', 'dim7', 'dim7', 'dim7'],
+};
+
+// Harmonic function, used for colour and the readout.
+export const FUNCTIONS = {
+  T: 'tonic',
+  S: 'subdominant',
+  D: 'dominant',
+  A: 'secondary dominant',
+  B: 'borrowed',
+  X: 'chromatic',
+};
+
+// One row per chromatic degree above the home note: [primary, alternate].
+//   r  root, in semitones above the home note
+//   f  chord family (see LADDERS)
+//   n  roman numeral
+//   fn harmonic function (see FUNCTIONS)
+//   third: the degree itself is the chord's major third, so the alternate bass
+//          note is that third (a chromatic walk-up) instead of the fifth.
+const c = (r, f, n, fn, extra) => ({ r, f, n, fn, ...extra });
+
+const MAJOR = [
+  [c(0, 'maj', 'I', 'T'), c(0, 'domMaj', 'V/IV', 'A', { to: 'IV' })],
+  [c(9, 'domMin', 'V/ii', 'A', { to: 'ii', third: true }), c(1, 'domLyd', '♭II7', 'X', { to: 'I' })],
+  [c(2, 'min', 'ii', 'S'), c(2, 'sus', 'IIsus', 'S')],
+  [c(11, 'domMin', 'V/iii', 'A', { to: 'iii', third: true }), c(3, 'maj', '♭III', 'B')],
+  [c(4, 'min', 'iii', 'T'), c(4, 'sus', 'IIIsus', 'T')],
+  [c(5, 'maj', 'IV', 'S'), c(5, 'min', 'iv', 'B')],
+  [c(2, 'domMaj', 'V/V', 'A', { to: 'V', third: true }), c(6, 'hdim', '♯ivø', 'X', { to: 'V' })],
+  [c(7, 'domMaj', 'V', 'D'), c(7, 'sus', 'Vsus', 'D')],
+  [c(4, 'domMin', 'V/vi', 'A', { to: 'vi', third: true }), c(8, 'maj', '♭VI', 'B')],
+  [c(9, 'min', 'vi', 'T'), c(9, 'sus', 'VIsus', 'T')],
+  [c(10, 'maj', '♭VII', 'B'), c(10, 'domLyd', '♭VII7', 'B', { to: 'I' })],
+  [c(11, 'hdim', 'viiø', 'D'), c(11, 'dim', 'vii°7', 'D')],
+];
+
+const MINOR = [
+  [c(0, 'min', 'i', 'T'), c(0, 'sus', 'Isus', 'T')],
+  [c(1, 'maj', '♭II', 'S'), c(1, 'domLyd', '♭II7', 'X', { to: 'i' })],
+  [c(2, 'hdim', 'iiø', 'S'), c(2, 'domMaj', 'V/V', 'A', { to: 'V' })],
+  [c(3, 'maj', '♭III', 'T'), c(3, 'domMaj', 'V/♭VI', 'A', { to: '♭VI' })],
+  [c(0, 'domMin', 'V/iv', 'A', { to: 'iv', third: true }), c(0, 'maj', 'I', 'B', { third: true })],
+  [c(5, 'min', 'iv', 'S'), c(5, 'domMaj', 'IV7', 'B')],
+  [c(2, 'domMaj', 'V/V', 'A', { to: 'V', third: true }), c(6, 'hdim', '♯ivø', 'X', { to: 'V' })],
+  [c(7, 'domMin', 'V', 'D'), c(7, 'min', 'v', 'D')],
+  [c(8, 'maj', '♭VI', 'S'), c(8, 'domLyd', '♭VI7', 'X', { to: 'V' })],
+  [c(9, 'hdim', 'viø', 'X'), c(9, 'dim', 'vi°7', 'X')],
+  [c(10, 'domMaj', '♭VII', 'D', { to: '♭III' }), c(10, 'sus', '♭VIIsus', 'D')],
+  [c(11, 'dim', 'vii°7', 'D'), c(11, 'hdim', 'viiø', 'D')],
+];
+
+export function degreeTable(minor) {
+  return minor ? MINOR : MAJOR;
+}
+
+// Which chromatic degree a physical key stands for.
+//   static: the leftmost key is always the home chord (like a capo).
+//   real:   each key is its own note, so the home chord sits on the home note.
+export function degreeForKey(key, tonic, layout) {
+  return layout === 'real' ? mod(key - tonic, 12) : mod(key, 12);
+}
+
+// The chord a key plays.
+//   settings: { tonic 0-11, minor bool, layout 'static'|'real' }
+//   options:  { level 0-5 (dial position), alt bool (Shift) }
+export function chordFor(settings, key, { level = 1, alt = false } = {}) {
+  const { tonic, minor, layout } = settings;
+  const degree = degreeForKey(key, tonic, layout);
+  const entry = degreeTable(minor)[degree][alt ? 1 : 0];
+  const lvl = Math.max(0, Math.min(5, Math.round(level)));
+  const type = LADDERS[entry.f][lvl];
+  const intervals = CHORD_TYPES[type];
+  const root = mod(tonic + entry.r, 12);
+
+  // Flat degrees are spelled flat, sharpened ones sharp, the rest follow the key.
+  const flats = entry.n.includes('♭') ? true : entry.n.includes('♯') ? false : prefersFlats(tonic, minor);
+  const rootName = noteName(root, flats);
+
+  const fifth = intervals.includes(7) ? 7 : intervals.includes(6) ? 6 : intervals.includes(8) ? 8 : 7;
+  const third = intervals.includes(4) ? 4 : intervals.includes(3) ? 3 : null;
+  const altInterval = entry.third && third !== null && lvl > 0 ? third : fifth;
+
+  return {
+    key,
+    degree,
+    alt,
+    level: lvl,
+    root,
+    rootName,
+    type,
+    family: entry.f,
+    intervals,
+    symbol: rootName + typeLabel(type),
+    roman: entry.n,
+    fn: entry.fn,
+    fnName: FUNCTIONS[entry.fn],
+    to: entry.to || null,
+    pcs: intervals.map((i) => mod(root + i, 12)),
+    noteNames: intervals.map((i) => noteName(root + i, flats)),
+    bassAltInterval: altInterval,
+  };
+}
+
+// Which chord tones a keyboard player would actually put down.
+// Big chords lose the perfect fifth, and a 13th chord loses its natural 11th.
+export function voicingIntervals(intervals) {
+  let t = [...intervals];
+  if (t.length >= 5) t = t.filter((x) => x !== 7);
+  if (t.length >= 6 && t.includes(21) && t.includes(17)) t = t.filter((x) => x !== 17);
+  return t;
+}
+
+// Place a chord around a centre pitch. Every note lands in the octave around
+// the centre, so changing chord or home key picks the nearest inversion instead
+// of jumping the whole shape up or down.
+//   spread: 'close' | 'open' (drop 2) | 'wide' (drop 2 and 4)
+export function voiceChord(chord, { centre = 60, spread = 'open' } = {}) {
+  const lo = Math.round(centre) - 6;
+  const pcs = [...new Set(voicingIntervals(chord.intervals).map((i) => mod(chord.root + i, 12)))];
+  const notes = pcs.map((pc) => lo + mod(pc - lo, 12)).sort((a, b) => a - b);
+  const n = notes.length;
+  if (spread !== 'close' && n >= 3) {
+    if (n === 3) {
+      if (spread === 'open') notes[1] -= 12;
+      else notes[0] -= 12;
+    } else {
+      notes[n - 2] -= 12;
+      if (spread === 'wide') notes[n - 4] -= 12;
+    }
+  }
+  return notes.sort((a, b) => a - b);
+}
+
+// Chord tones laid out low to high across the strum plate, like harp strings.
+export function strumNotes(chord, { centre = 60, count = 12 } = {}) {
+  const pcs = [...new Set(voicingIntervals(chord.intervals).map((i) => mod(chord.root + i, 12)))];
+  const floor = Math.round(centre) - 12;
+  const start = floor + mod(chord.root - floor, 12);
+  const ladder = [];
+  for (let octave = 0; ladder.length < count + pcs.length; octave++) {
+    const row = pcs.map((pc) => start + 12 * octave + mod(pc - chord.root, 12)).sort((a, b) => a - b);
+    ladder.push(...row);
+  }
+  return ladder.slice(0, count);
+}
+
+// Bass register: the root lands between E1 and D♯2.
+export function bassNote(pc) {
+  return 28 + mod(pc - 28, 12);
+}
+
+export function bassNotes(chord) {
+  const root = bassNote(chord.root);
+  return { root, alt: root + chord.bassAltInterval };
+}
+
+export function sameChord(a, b) {
+  return !!a && !!b && a.root === b.root && a.type === b.type;
+}
+
+export function midiNoteName(n, flats = true) {
+  return noteName(n, flats) + (Math.floor(n / 12) - 1);
+}
