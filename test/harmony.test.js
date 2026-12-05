@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CHORD_TYPES, NOPIA_TABLE, LADDERS, EXT_LABELS, chordFor, degreeTable, voiceChord, strumNotes, bassNotes, mod,
+  CHORD_TYPES, NOPIA_TABLE, LADDERS, EXT_LABELS, QUALITIES, chordFor, degreeTable, voiceChord, strumNotes, bassNotes, mod,
 } from '../js/harmony.js';
 
 const C = { tonic: 0, minor: false, layout: 'static' };
@@ -162,4 +162,59 @@ test('bass sits in the low register with an alternate note above the root', () =
   assert.ok(root >= 28 && root < 40);
   assert.equal(mod(root, 12), 7);
   assert.equal(alt - root, 7);
+});
+
+test('a chord type makes any key play that chord on its own note', () => {
+  const q = (key, quality, level, alt = false) => chordFor(C, key, { level, alt, quality });
+  assert.equal(q(2, 'maj', 2).symbol, 'Dmaj7');
+  assert.equal(q(2, 'maj', 2).roman, 'II');
+  assert.equal(q(2, 'maj', 2).fn, 'X');
+  assert.equal(q(3, 'min', 3).symbol, 'E♭m9');
+  assert.equal(q(3, 'min', 3).roman, '♭iii');
+  assert.equal(q(6, 'min', 2).symbol, 'F♯m7');
+  assert.equal(q(5, 'dom', 3, true).symbol, 'F7♭9');
+  assert.equal(q(7, 'sus', 2).symbol, 'G7sus4');
+  assert.equal(q(11, 'dim', 2, true).symbol, 'B°7');
+  // The key pressed is the root, so the alternate bass note is the fifth.
+  assert.equal(q(9, 'dom', 2).root, 9);
+  assert.equal(q(9, 'dom', 2).bassAltInterval, 7);
+});
+
+test('an overridden chord that belongs to the key keeps its name and colour', () => {
+  const ii = chordFor(C, 2, { level: 2, quality: 'min' });
+  assert.deepEqual([ii.symbol, ii.roman, ii.fn], ['Dm7', 'ii', 'S']);
+  const a7 = chordFor(C, 9, { level: 2, quality: 'dom' });
+  assert.deepEqual([a7.symbol, a7.roman, a7.fn, a7.to], ['A7', 'V/ii', 'A', 'ii']);
+});
+
+test('chord types follow the layout: the key played is always the root', () => {
+  const G = { tonic: 7, minor: false };
+  assert.equal(chordFor({ ...G, layout: 'static' }, 0, { level: 1, quality: 'min' }).symbol, 'Gm');
+  assert.equal(chordFor({ ...G, layout: 'real' }, 0, { level: 1, quality: 'min' }).symbol, 'Cm');
+  for (const minor of [false, true]) {
+    for (let tonic = 0; tonic < 12; tonic++) {
+      for (const quality of Object.keys(QUALITIES)) {
+        for (let key = 0; key < 12; key++) {
+          for (const alt of [false, true]) {
+            for (let level = 0; level < LEVELS; level++) {
+              const chord = chordFor({ tonic, minor, layout: 'real' }, key, { level, alt, quality });
+              assert.equal(chord.root, key);
+              assert.ok(!/undefined/.test(chord.symbol + chord.roman), chord.symbol);
+              assert.ok(voiceChord(chord, { spread: 'rootless' }).length >= 2, chord.symbol);
+            }
+          }
+        }
+      }
+    }
+  }
+});
+
+test('rootless voicings leave the root out of chords with four notes or more', () => {
+  const pcs = (key, level) => voiceChord(chordFor(C, key, { level }), { centre: 60, spread: 'rootless' }).map((n) => mod(n, 12)).sort((a, b) => a - b);
+  assert.deepEqual(pcs(2, 3), [0, 4, 5, 9]); // Dm9: F A C E
+  assert.deepEqual(pcs(7, 5), [4, 5, 9, 11]); // G13: B F A E
+  assert.deepEqual(pcs(7, 2), [2, 5, 11]); // G7: B D F
+  assert.deepEqual(pcs(0, 1), [0, 4, 7]); // a triad keeps its root
+  const notes = voiceChord(chordFor(C, 2, { level: 3 }), { centre: 60, spread: 'rootless' });
+  assert.ok(Math.max(...notes) - Math.min(...notes) < 12);
 });

@@ -164,3 +164,39 @@ test('normalised values map onto every kind of parameter', () => {
   inst.setNormalized('fx.reverb', 0.5);
   assert.equal(inst.state.fx.reverb, 0.5);
 });
+
+test('a selected chord type overrides the home key until it is switched off', () => {
+  const { inst } = rig();
+  inst.set('quality', 'min');
+  inst.pressKey(3);
+  assert.equal(inst.active.chord.symbol, 'E♭m7');
+  inst.releaseKey(3);
+  inst.set('quality', 'key');
+  inst.pressKey(3);
+  assert.equal(inst.active.chord.symbol, 'B7');
+});
+
+test('a held chord type is read when the key goes down and wins over the selected one', () => {
+  const { inst, sounding } = rig();
+  inst.set('quality', 'min');
+  inst.action('typeDom', true);
+  inst.pressKey(9);
+  inst.action('typeDom', false);
+  assert.equal(inst.active.chord.symbol, 'A7');
+  assert.deepEqual(sounding('bass'), [33]);
+  inst.set('ext', 3); // the dial still works on it
+  assert.equal(inst.active.chord.symbol, 'A9');
+  inst.releaseKey(9);
+  inst.pressKey(9);
+  assert.equal(inst.active.chord.symbol, 'Am9');
+});
+
+test('rootless voicing leaves the root to the bass', () => {
+  const { inst, sounding } = rig();
+  inst.set('spread', 'rootless');
+  inst.set('ext', 3);
+  inst.pressKey(2); // Dm9
+  assert.ok(!sounding('keys').some((n) => mod(n, 12) === 2));
+  assert.equal(sounding('keys').length, 4);
+  assert.deepEqual(sounding('bass').map((n) => mod(n, 12)), [2]);
+});

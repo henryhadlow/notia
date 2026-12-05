@@ -3,7 +3,7 @@
 
 import { PARAMS, MODULES, RATES } from './engine.js';
 import {
-  TONIC_NAMES, DEGREE_NAMES, EXT_LABELS, EXT_NAMES, bassNotes, chordFor, midiNoteName, noteName, prefersFlats,
+  TONIC_NAMES, DEGREE_NAMES, EXT_LABELS, EXT_NAMES, QUALITIES, bassNotes, chordFor, midiNoteName, noteName, prefersFlats,
 } from './harmony.js';
 import { PROFILES, MODULE_CHANNELS, targetLabel } from './midi.js';
 
@@ -138,7 +138,7 @@ export function buildUI(inst, midi, { wake }) {
   const paintKeys = () => {
     const flats = prefersFlats(state.tonic, state.minor);
     keyEls.forEach((b, k) => {
-      const chord = chordFor(state, k, { level: state.ext, alt: inst.alt });
+      const chord = chordFor(state, k, { level: state.ext, alt: inst.alt, quality: inst.quality });
       b.dataset.fn = chord.fn;
       b.children[0].textContent = state.layout === 'real' ? noteName(k, flats) : DEGREE_NAMES[k];
       paintSymbol(b.children[1], chord.symbol);
@@ -146,10 +146,33 @@ export function buildUI(inst, midi, { wake }) {
       b.setAttribute('aria-label', `${chord.symbol}, ${chord.roman}, ${chord.fnName}`);
     });
     const home = `${TONIC_NAMES[state.tonic]} ${state.minor ? 'minor' : 'major'}`;
-    $('builderHint').textContent = state.layout === 'real'
-      ? `Each key is its own note. The chords come from ${home}.`
-      : `Each key is a degree of ${home}. The first key is always home.`;
+    const q = QUALITIES[inst.quality];
+    $('builderHint').textContent = q
+      ? `Every key plays a ${q.label.toLowerCase()} chord on its own note, whether or not it belongs to ${home}.`
+      : state.layout === 'real'
+        ? `Each key is its own note. The chords come from ${home}.`
+        : `Each key is a degree of ${home}. The first key is always home.`;
   };
+
+  // Chord type: "In key" follows the home key; the others override it.
+  // Click to keep one on (click it again to go back), or hold its number key.
+  const types = $('quality');
+  const typeButtons = [['key', 'In key', ''], ...Object.entries(QUALITIES).map(([id, q], i) => [id, q.label, '7890-'[i]])]
+    .map(([id, label, hint]) => {
+      const b = el('button', { type: 'button', 'data-learn': id === 'key' ? 'quality' : `act:type${title(id)}` },
+        label, ...(hint ? [el('kbd', { text: hint })] : []));
+      b.addEventListener('click', () => inst.set('quality', id !== 'key' && state.quality === id ? 'key' : id));
+      types.append(b);
+      return [id, b];
+    });
+  const paintTypes = () => {
+    for (const [id, b] of typeButtons) {
+      b.setAttribute('aria-pressed', String(state.quality === id));
+      b.classList.toggle('held', inst.qualityHold === id);
+    }
+  };
+  inst.on('quality', () => { paintTypes(); paintKeys(); });
+  onParam('quality', paintTypes);
 
   inst.on('keys', (held) => keyEls.forEach((b, k) => b.classList.toggle('held', held.includes(k))));
 
@@ -231,7 +254,7 @@ export function buildUI(inst, midi, { wake }) {
   });
   segmented($('minor'), 'minor', [[false, 'Major'], [true, 'Minor']]);
   segmented($('layout'), 'layout', [['static', 'Static'], ['real', 'Real']]);
-  segmented($('spread'), 'spread', [['close', 'Close'], ['open', 'Open'], ['wide', 'Wide']]);
+  segmented($('spread'), 'spread', [['close', 'Close'], ['open', 'Open'], ['wide', 'Wide'], ['rootless', 'Rootless']]);
   $('voicing').addEventListener('input', (e) => inst.set('voicing', Number(e.target.value)));
   onParam('voicing', (v) => { $('voicing').value = v; $('voicingOut').textContent = `around ${midiNoteName(v)}`; });
 
@@ -511,7 +534,7 @@ export function buildUI(inst, midi, { wake }) {
 
   inst.on('chord', paintReadout);
   inst.on('layout', () => { paintKeys(); paintReadout(); });
-  for (const path of ['tonic', 'minor', 'layout', 'ext', 'altLock', 'voicing']) {
+  for (const path of ['tonic', 'minor', 'layout', 'ext', 'quality', 'altLock', 'voicing']) {
     inst.on('change', (p) => { if (p === path) { paintKeys(); paintReadout(); } });
   }
   paintKeys();

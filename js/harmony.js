@@ -159,6 +159,42 @@ const MINOR = [
   [c(11, 'dim', 'vii°7', 'D'), c(11, 'inv', 'V⁶', 'D')],
 ];
 
+// Chord-type override: any key can be made to play a chosen kind of chord on
+// its own note, whatever the home key. Each kind has a plain form and a Shift form.
+export const QUALITIES = {
+  maj: { label: 'Major', families: ['maj', 'lydB'] },
+  min: { label: 'Minor', families: ['min', 'min6'] },
+  dom: { label: 'Dominant', families: ['domMaj', 'domMin'] },
+  sus: { label: 'Sus', families: ['sus', 'sus2'] },
+  dim: { label: 'Dim', families: ['hdim', 'dim'] },
+};
+export const QUALITY_NAMES = ['key', ...Object.keys(QUALITIES)];
+
+const NUMERALS = ['I', '♭II', 'II', '♭III', 'III', 'IV', '♯IV', 'V', '♭VI', 'VI', '♭VII', 'VII'];
+const lower = (n) => n.replace(/[IV]+/, (m) => m.toLowerCase());
+const FAMILY_NUMERAL = {
+  maj: (n) => n, lydB: (n) => n, min: lower, min6: (n) => `${lower(n)}6`,
+  domMaj: (n) => `${n}7`, domMin: (n) => `${n}7`, sus: (n) => `${n}sus`, sus2: (n) => `${n}sus`,
+  hdim: (n) => `${lower(n)}ø`, dim: (n) => `${lower(n)}°7`,
+};
+
+// The table entry for an overridden key. If the chord also lives somewhere in
+// the home key (A7 in C major is V/ii), it keeps that name and colour.
+function overrideEntry(minor, degree, family, lvl) {
+  const type = LADDERS[family][lvl];
+  let found = null;
+  for (const row of degreeTable(minor)) {
+    for (const e of row) {
+      if (e.r !== degree || LADDERS[e.f][lvl] !== type) continue;
+      if (e.f === family) { found = e; break; }
+      found ??= e;
+    }
+    if (found?.f === family) break;
+  }
+  if (found) return { r: degree, f: family, n: found.n, fn: found.fn, to: found.to };
+  return { r: degree, f: family, n: FAMILY_NUMERAL[family](NUMERALS[degree]), fn: 'X' };
+}
+
 export function degreeTable(minor) {
   return minor ? MINOR : MAJOR;
 }
@@ -172,12 +208,16 @@ export function degreeForKey(key, tonic, layout) {
 
 // The chord a key plays.
 //   settings: { tonic 0-11, minor bool, layout 'static'|'real' }
-//   options:  { level 0-5 (dial position), alt bool (Shift) }
-export function chordFor(settings, key, { level = 1, alt = false } = {}) {
+//   options:  { level 0-5 (dial position), alt bool (Shift),
+//               quality 'key' or a name from QUALITIES (chord-type override) }
+export function chordFor(settings, key, { level = 1, alt = false, quality = 'key' } = {}) {
   const { tonic, minor, layout } = settings;
   const degree = degreeForKey(key, tonic, layout);
-  const entry = degreeTable(minor)[degree][alt ? 1 : 0];
   const lvl = Math.max(0, Math.min(EXT_LABELS.length - 1, Math.round(level)));
+  const override = QUALITIES[quality];
+  const entry = override
+    ? overrideEntry(minor, degree, override.families[alt ? 1 : 0], lvl)
+    : degreeTable(minor)[degree][alt ? 1 : 0];
   const type = LADDERS[entry.f][lvl];
   const intervals = CHORD_TYPES[type];
   const root = mod(tonic + entry.r, 12);
@@ -194,6 +234,7 @@ export function chordFor(settings, key, { level = 1, alt = false } = {}) {
     key,
     degree,
     alt,
+    quality: override ? quality : 'key',
     level: lvl,
     root,
     rootName,
@@ -215,8 +256,11 @@ export function chordFor(settings, key, { level = 1, alt = false } = {}) {
 
 // Which chord tones a keyboard player would actually put down.
 // Big chords lose the perfect fifth, and a 13th chord loses its natural 11th.
-export function voicingIntervals(intervals) {
+// Rootless: chords of four notes or more leave the root to the bass, the way
+// a jazz pianist's left hand does (a ninth chord becomes 3 5 7 9).
+export function voicingIntervals(intervals, rootless = false) {
   let t = [...intervals];
+  if (rootless && t.length >= 4) t = t.filter((x) => x !== 0);
   if (t.length >= 5) t = t.filter((x) => x !== 7);
   if (t.length >= 6 && t.includes(21) && t.includes(17)) t = t.filter((x) => x !== 17);
   return t;
@@ -225,13 +269,14 @@ export function voicingIntervals(intervals) {
 // Place a chord around a centre pitch. Every note lands in the octave around
 // the centre, so changing chord or home key picks the nearest inversion instead
 // of jumping the whole shape up or down.
-//   spread: 'close' | 'open' (drop 2) | 'wide' (drop 2 and 4)
+//   spread: 'close' | 'open' (drop 2) | 'wide' (drop 2 and 4) | 'rootless' (close, no root)
 export function voiceChord(chord, { centre = 60, spread = 'open' } = {}) {
   const lo = Math.round(centre) - 6;
-  const pcs = [...new Set(voicingIntervals(chord.intervals).map((i) => mod(chord.root + i, 12)))];
+  const rootless = spread === 'rootless';
+  const pcs = [...new Set(voicingIntervals(chord.intervals, rootless).map((i) => mod(chord.root + i, 12)))];
   const notes = pcs.map((pc) => lo + mod(pc - lo, 12)).sort((a, b) => a - b);
   const n = notes.length;
-  if (spread !== 'close' && n >= 3) {
+  if (spread !== 'close' && !rootless && n >= 3) {
     if (n === 3) {
       if (spread === 'open') notes[1] -= 12;
       else notes[0] -= 12;

@@ -17,7 +17,7 @@ inst.addSink(midi);
 
 try {
   const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
-  if (saved) inst.loadState({ ...saved, hold: false });
+  if (saved) inst.loadState({ ...saved, hold: false, quality: 'key' });
 } catch { /* start from the defaults */ }
 
 let saveTimer = 0;
@@ -60,6 +60,7 @@ try {
 const CHORD_KEYS = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ'];
 const STRUM_KEYS = ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Comma', 'Period', 'Slash'];
 const DIAL_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'];
+const TYPE_KEYS = { Digit7: 'maj', Digit8: 'min', Digit9: 'dom', Digit0: 'sus', Minus: 'dim' }; // held, like Shift
 
 let tabbing = false; // true while the person is moving focus with Tab
 window.addEventListener('pointerdown', () => { tabbing = false; }, true);
@@ -87,6 +88,7 @@ window.addEventListener('keydown', (e) => {
   if ((i = CHORD_KEYS.indexOf(code)) >= 0) inst.pressKey(i, 0.8);
   else if ((i = STRUM_KEYS.indexOf(code)) >= 0) { e.preventDefault(); inst.strum(i, 0.75); }
   else if ((i = DIAL_KEYS.indexOf(code)) >= 0) inst.set('ext', i);
+  else if (code in TYPE_KEYS) inst.holdQuality(TYPE_KEYS[code], true);
   else if (code === 'KeyK') inst.bassPad('root', true);
   else if (code === 'KeyL') inst.bassPad('alt', true);
   else if (code === 'KeyQ') inst.set('minor', !inst.state.minor);
@@ -103,6 +105,7 @@ window.addEventListener('keyup', (e) => {
   if (code === 'ShiftLeft' || code === 'ShiftRight') return inst.setShift(false);
   const i = CHORD_KEYS.indexOf(code);
   if (i >= 0) inst.releaseKey(i);
+  else if (code in TYPE_KEYS) inst.holdQuality(TYPE_KEYS[code], false);
   else if (code === 'KeyK') inst.bassPad('root', false);
   else if (code === 'KeyL') inst.bassPad('alt', false);
 });
@@ -111,6 +114,7 @@ window.addEventListener('keyup', (e) => {
 window.addEventListener('blur', () => {
   for (const h of [...inst.held]) inst.releaseKey(h.key);
   inst.setShift(false);
+  for (const name of Object.values(TYPE_KEYS)) inst.holdQuality(name, false);
   inst.bassPad('root', false);
   inst.bassPad('alt', false);
 });

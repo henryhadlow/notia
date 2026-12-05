@@ -127,10 +127,28 @@ plain dominants become the 11 chord, which the table writes 7sus2/4.
 | Suspended 4th | 5 | sus4 | 7sus4 | 7sus2/4 | 7sus2/4 | 13sus4 |
 | Suspended 2nd | 5 | sus2 | sus2/4 | 7sus2 | 7sus2/4 | 13sus4 |
 
+**Chord type.** The row above the chord keys. *In key* is the normal behaviour
+described above. Choose Major, Minor, Dominant, Sus or Dim and every key plays
+that kind of chord on its own note, whether or not it belongs to the home key,
+so any chord can be reached without moving the home key. Click a type to keep
+it on (click it again to go back), or hold its number key (7, 8, 9, 0, -) just
+for the next chord, the way Shift works. The dial still sets the extensions,
+and Shift gives each type a second form:
+
+| Type | Dial 7, 9, 11, 13 | With Shift |
+|---|---|---|
+| Major | maj7, maj9, maj9♯11, maj13 | maj7, maj7♯11, maj9♯11, maj13♯11 |
+| Minor | m7, m9, m11, m13 | m6, m6/9, m6/11, m6maj7 |
+| Dominant | 7, 9, 7sus2/4, 13 | 7, 7♭9, 7♯9, 7♭9♭13 |
+| Sus | 7sus4, 7sus2/4, 7sus2/4, 13sus4 | sus2/4, 7sus2, 7sus2/4, 13sus4 |
+| Dim | m7♭5, m7♭5(11), m11♭5, m7♭5♭13 | °7 |
+
 **Voicing.** The fader sets the register. Every chord is placed in the octave
 around that point, so changing chord or home key picks the nearest inversion
 instead of jumping the whole shape. Close, Open and Wide set how spread out
-the notes are.
+the notes are. Rootless is a close voicing that leaves the root to the bass
+in any chord of four notes or more, as a jazz pianist's left hand does: Dm9
+becomes F A C E. Keep the Bass module on, or the chords lose their anchor.
 
 The key colours show harmonic function: tonic, subdominant, dominant, secondary
 dominant, borrowed, chromatic.
@@ -176,7 +194,11 @@ module sends on its own channel.
 ### Which controller
 
 A 25-key controller covers a chord octave plus a strum octave, which is all
-the layout needs.
+the layout needs. A 37-key one adds the home-key octave below.
+
+- **Arturia MiniLab 37** is the best fit: its keys run C2 to C5, which is
+  exactly the default layout (home key, chords, strum), and it has the same
+  knobs, faders and pads as the MiniLab 3.
 
 - **Arturia MiniLab 3** is the closest fit: 25 keys, 8 knobs, 4 faders, 8 pads
   and touch strips for bend and modulation. A fader for voicing and a strip
@@ -194,6 +216,7 @@ the layout needs.
 | A W S E D F T G Y H U J | The twelve chord keys |
 | 1 to 6 | Extensions dial |
 | Shift | Second chord |
+| 7 8 9 0 - (held) | Major, minor, dominant, sus or dim chord on any key |
 | Space | Hold on or off |
 | Z X C V B N M , . / | Strum strings 1 to 10 |
 | K, L | Bass root, bass alternate |

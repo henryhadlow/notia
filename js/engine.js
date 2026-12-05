@@ -2,7 +2,7 @@
 // when, and hands them to "sinks" (the built-in synth, MIDI out).
 // It knows nothing about the DOM or Web Audio, so it runs under node for tests.
 
-import { chordFor, voiceChord, strumNotes, bassNotes, sameChord, mod } from './harmony.js';
+import { chordFor, voiceChord, strumNotes, bassNotes, sameChord, mod, QUALITIES, QUALITY_NAMES } from './harmony.js';
 
 export const MODULES = ['keys', 'bass', 'arp', 'pad'];
 
@@ -38,10 +38,11 @@ export const PARAMS = {
   'minor': bool('Minor'),
   'layout': pick(['static', 'real'], 'Layout'),
   'ext': int(0, 5, 'Extensions'),
+  'quality': pick(QUALITY_NAMES, 'Chord type'),
   'altLock': bool('Shift lock'),
   'hold': bool('Hold'),
   'voicing': int(48, 72, 'Voicing'),
-  'spread': pick(['close', 'open', 'wide'], 'Spread'),
+  'spread': pick(['close', 'open', 'wide', 'rootless'], 'Spread'),
   'tempo': int(50, 180, 'Tempo'),
   'swing': float(0, 0.6, 'Swing'),
   'fx.filter': float(0, 1, 'Filter'),
@@ -68,7 +69,7 @@ for (const m of MODULES) {
 
 export function defaultState() {
   return {
-    tonic: 0, minor: false, layout: 'static', ext: 2, altLock: false, hold: false,
+    tonic: 0, minor: false, layout: 'static', ext: 2, quality: 'key', altLock: false, hold: false,
     voicing: 60, spread: 'open', tempo: 96, swing: 0,
     keys: { on: true, vol: 0.8, tone: 0.5, octave: 0, sound: 'tines' },
     bass: { on: true, vol: 0.75, tone: 0.5, octave: 0, sound: 'round', mode: 'linked', pattern: 'pulse' },
@@ -80,7 +81,7 @@ export function defaultState() {
 
 const LOOKAHEAD = 0.08; // seconds scheduled ahead of the clock
 const STRUM_RING = 1.8; // seconds a strummed string rings
-const HARMONY_PARAMS = new Set(['tonic', 'minor', 'layout', 'ext', 'voicing', 'spread']);
+const HARMONY_PARAMS = new Set(['tonic', 'minor', 'layout', 'ext', 'quality', 'voicing', 'spread']);
 
 export class Instrument {
   // clock: { now() } returning seconds on the same timeline the sinks understand.
@@ -95,6 +96,7 @@ export class Instrument {
     this.last = null; // most recent chord, for strumming after release
     this.voicing = []; // the active chord's notes before module octaves
     this.shift = false;
+    this.qualityHold = null; // chord type held down for the moment, or null
     this.sounding = { keys: new Set(), bass: new Set(), pad: new Set() };
     this.bassPads = { root: false, alt: false };
 
@@ -237,8 +239,23 @@ export class Instrument {
     return this.shift !== this.state.altLock;
   }
 
-  chordForKey(key, alt = this.alt) {
-    return chordFor(this.state, key, { level: this.state.ext, alt });
+  // The chord type in force: a held type button wins over the selected one.
+  get quality() {
+    return this.qualityHold ?? this.state.quality;
+  }
+
+  chordForKey(key, alt = this.alt, quality = this.quality) {
+    return chordFor(this.state, key, { level: this.state.ext, alt, quality });
+  }
+
+  // Hold a chord type for as long as a button is down. Like Shift, it is read
+  // when a chord key goes down, so letting go does not change a sounding chord.
+  holdQuality(name, on) {
+    if (!(name in QUALITIES)) return;
+    if (on) this.qualityHold = name;
+    else if (this.qualityHold === name) this.qualityHold = null;
+    else return;
+    this.emit('quality', this.quality);
   }
 
   setShift(on) {
@@ -249,9 +266,9 @@ export class Instrument {
 
   pressKey(key, vel = 0.8, time) {
     if (this.held.some((h) => h.key === key)) return;
-    const entry = { key, alt: this.alt, vel };
+    const entry = { key, alt: this.alt, quality: this.quality, vel };
     this.held.push(entry);
-    this.setChord(this.chordForKey(key, entry.alt), vel, time, { key, alt: entry.alt });
+    this.setChord(this.chordForKey(key, entry.alt, entry.quality), vel, time, entry);
     this.emit('keys', this.held.map((h) => h.key));
   }
 
@@ -263,19 +280,19 @@ export class Instrument {
     const top = this.held[this.held.length - 1];
     if (top) {
       if (!this.active || this.active.key !== top.key) {
-        this.setChord(this.chordForKey(top.key, top.alt), top.vel, time, { key: top.key, alt: top.alt });
+        this.setChord(this.chordForKey(top.key, top.alt, top.quality), top.vel, time, top);
       }
     } else if (!this.state.hold) {
       this.clearChord(time);
     }
   }
 
-  setChord(chord, vel = 0.8, time, { key = null, alt = false, fromLoop = false } = {}) {
+  setChord(chord, vel = 0.8, time, { key = null, alt = false, quality = 'key', fromLoop = false } = {}) {
     const t = time ?? this.clock.now();
     if (!fromLoop) this.touch(t);
     const wasActive = !!this.active;
     if (!wasActive && !this.loopRunning()) this.resetTransport(t);
-    this.active = { chord, key, alt, vel };
+    this.active = { chord, key, alt, quality, vel };
     this.last = chord;
     this.arpIndex = 0;
     this.applyVoicing(t, true);
@@ -305,7 +322,7 @@ export class Instrument {
     }
     const a = this.active;
     if (a.key !== null && this.held.some((h) => h.key === a.key)) {
-      const chord = this.chordForKey(a.key, a.alt);
+      const chord = this.chordForKey(a.key, a.alt, a.quality);
       if (!sameChord(chord, a.chord)) {
         a.chord = chord;
         this.last = chord;
@@ -386,6 +403,7 @@ export class Instrument {
     let m;
     if (name === 'shift') this.setShift(on);
     else if (name === 'sustain') this.set('hold', on);
+    else if ((m = /^type([A-Z][a-z]+)$/.exec(name))) this.holdQuality(m[1].toLowerCase(), on);
     else if (name === 'bassRoot') this.bassPad('root', on);
     else if (name === 'bassAlt') this.bassPad('alt', on);
     else if (name === 'tap') { if (on) this.tap(); }
@@ -399,6 +417,7 @@ export class Instrument {
 
   panic() {
     this.held = [];
+    if (this.qualityHold) { this.qualityHold = null; this.emit('quality', this.quality); }
     this.bassPads = { root: false, alt: false };
     if (this.loopRunning() || this.loop.mode === 'armed') this.loopStop();
     this.clearChord();
