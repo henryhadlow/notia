@@ -188,6 +188,8 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; height: 
   align-self: center; font: 700 clamp(13px, 1.55vw, 21px)/1.05 var(--display); letter-spacing: -0.02em;
   overflow-wrap: anywhere; max-width: 100%;
 }
+.ckey-sym.long { font-size: clamp(11px, 1.25vw, 17px); }
+.acc { font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols2", "DejaVu Sans", sans-serif; font-size: 0.8em; font-weight: 400; letter-spacing: 0; margin-inline: 0.03em; }
 .ckey-rn { font: 500 11px var(--mono); color: var(--muted); }
 .ckey kbd { position: absolute; top: 7px; right: 8px; color: var(--muted); opacity: 0.7; }
 .ckey.down, .ckey.held { background: var(--fn); color: var(--on-fn); transform: translateY(2px); }
@@ -335,7 +337,7 @@ body.learning [data-learn].learn-target { outline-style: solid; outline-color: v
   .ckeys { gap: 4px; }
   .ckey { height: 92px; padding: 6px 2px 12px; border-radius: 9px; }
   .ckey::after { left: 4px; right: 4px; }
-  .ckey-sym { font-size: 12px; letter-spacing: -0.03em; }
+  .ckey-sym, .ckey-sym.long { font-size: 12px; letter-spacing: -0.03em; }
   .ckey-rn { font-size: 9px; }
   .touch-row { grid-template-columns: minmax(0, 1fr); }
   .pad-btn { width: auto; }

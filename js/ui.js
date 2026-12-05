@@ -3,7 +3,7 @@
 
 import { PARAMS, MODULES, RATES } from './engine.js';
 import {
-  TONIC_NAMES, DEGREE_NAMES, EXT_LABELS, bassNotes, chordFor, midiNoteName, noteName, prefersFlats,
+  TONIC_NAMES, DEGREE_NAMES, EXT_LABELS, EXT_NAMES, bassNotes, chordFor, midiNoteName, noteName, prefersFlats,
 } from './harmony.js';
 import { PROFILES, MODULE_CHANNELS, targetLabel } from './midi.js';
 
@@ -26,6 +26,21 @@ const KEY_COLUMN = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13];
 const KEY_HINTS = ['A', 'W', 'S', 'E', 'D', 'F', 'T', 'G', 'Y', 'H', 'U', 'J'];
 const STRINGS = 12;
 const title = (s) => s[0].toUpperCase() + s.slice(1);
+
+// Write a chord symbol with its accidentals set apart, and let long ones wrap
+// before an accidental (A7 / ♭9♭13) instead of mid-number.
+function paintSymbol(node, symbol) {
+  node.replaceChildren();
+  const parts = symbol.split(/([♭♯])/);
+  parts.forEach((part, i) => {
+    if (part === '♭' || part === '♯') {
+      const onRoot = i === 1 && parts[0].length === 1;
+      if (!onRoot && parts[i - 1] !== '') node.append(document.createElement('wbr'));
+      node.append(el('span', { class: 'acc', text: part }));
+    } else if (part) node.append(part);
+  });
+  node.classList.toggle('long', symbol.length > 6);
+}
 
 export function buildUI(inst, midi, { wake }) {
   const state = inst.state;
@@ -126,7 +141,7 @@ export function buildUI(inst, midi, { wake }) {
       const chord = chordFor(state, k, { level: state.ext, alt: inst.alt });
       b.dataset.fn = chord.fn;
       b.children[0].textContent = state.layout === 'real' ? noteName(k, flats) : DEGREE_NAMES[k];
-      b.children[1].textContent = chord.symbol;
+      paintSymbol(b.children[1], chord.symbol);
       b.children[2].textContent = chord.roman;
       b.setAttribute('aria-label', `${chord.symbol}, ${chord.roman}, ${chord.fnName}`);
     });
@@ -145,9 +160,9 @@ export function buildUI(inst, midi, { wake }) {
     const chord = live ?? inst.last ?? chordFor(state, 0, { level: state.ext });
     $('readout').dataset.fn = chord.fn;
     $('readout').classList.toggle('idle', !live);
-    $('chordName').textContent = chord.symbol;
+    paintSymbol($('chordName'), chord.symbol);
     $('chordRoman').textContent = chord.roman;
-    $('chordFn').textContent = chord.to ? `${chord.fnName}, leads to ${chord.to}` : chord.fnName;
+    $('chordFn').textContent = chord.fnName + (chord.to ? `, leads to ${chord.to}` : '') + (chord.alias ? `, same notes as ${chord.alias}` : '');
     $('chordNotes').textContent = chord.noteNames.join(' ');
     const flats = prefersFlats(state.tonic, state.minor);
     const bass = bassNotes(chord);
@@ -159,7 +174,7 @@ export function buildUI(inst, midi, { wake }) {
   // ---- extensions dial ----------------------------------------------------
 
   const dial = $('dial');
-  const angleFor = (level) => -135 + level * 54;
+  const angleFor = (level) => -135 + level * (270 / (EXT_LABELS.length - 1));
   EXT_LABELS.forEach((label, i) => {
     const a = (angleFor(i) - 90) * Math.PI / 180;
     const b = el('button', { type: 'button', class: 'dial-tick', text: label, tabIndex: -1 });
@@ -172,7 +187,7 @@ export function buildUI(inst, midi, { wake }) {
   onParam('ext', (v) => {
     dial.style.setProperty('--angle', `${angleFor(v)}deg`);
     dial.setAttribute('aria-valuenow', v);
-    dial.setAttribute('aria-valuetext', ['fifths', 'triads', 'sevenths', 'ninths', 'elevenths', 'thirteenths'][v]);
+    dial.setAttribute('aria-valuetext', EXT_NAMES[v]);
   });
   {
     const knob = dial.querySelector('.dial-knob');

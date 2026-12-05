@@ -23,16 +23,14 @@ export function noteName(pc, flats = true) {
 }
 
 // Chord vocabulary: semitones above the root, in stacking order.
+// These 31 types, in this order, are the chord table shown in Nopia's own video.
 export const CHORD_TYPES = {
-  '5': [0, 7],
-  'b5': [0, 6],
   'maj': [0, 4, 7],
   'maj7': [0, 4, 7, 11],
   'maj9': [0, 4, 7, 11, 14],
   'maj13': [0, 4, 7, 11, 14, 21],
   'maj7#11': [0, 4, 7, 11, 18],
   'maj9#11': [0, 4, 7, 11, 14, 18],
-  'maj13#11': [0, 4, 7, 11, 14, 18, 21],
   'm': [0, 3, 7],
   'm#5': [0, 3, 8],
   'm6': [0, 3, 7, 9],
@@ -40,16 +38,10 @@ export const CHORD_TYPES = {
   'm6/9': [0, 3, 7, 9, 14],
   'm6/11': [0, 3, 7, 9, 17],
   'm7': [0, 3, 7, 10],
+  'm7b5': [0, 3, 6, 10],
   'm7#5': [0, 3, 8, 10],
   'm9': [0, 3, 7, 10, 14],
   'm11': [0, 3, 7, 10, 14, 17],
-  'm13': [0, 3, 7, 10, 14, 17, 21],
-  'm7b5': [0, 3, 6, 10],
-  'm7b5add11': [0, 3, 6, 10, 17],
-  'm11b5': [0, 3, 6, 10, 14, 17],
-  'm7b5b13': [0, 3, 6, 10, 17, 20],
-  'dim': [0, 3, 6],
-  'dim7': [0, 3, 6, 9],
   '7': [0, 4, 7, 10],
   '9': [0, 4, 7, 10, 14],
   '13': [0, 4, 7, 10, 14, 21],
@@ -58,38 +50,41 @@ export const CHORD_TYPES = {
   '7b9b13': [0, 4, 7, 10, 13, 20],
   '7#9b13': [0, 4, 7, 10, 15, 20],
   '9#11': [0, 4, 7, 10, 14, 18],
-  '13#11': [0, 4, 7, 10, 14, 18, 21],
   'sus2': [0, 2, 7],
   'sus4': [0, 5, 7],
   'sus2/4': [0, 2, 5, 7],
   '7sus2': [0, 2, 7, 10],
   '7sus4': [0, 5, 7, 10],
-  '9sus4': [0, 5, 7, 10, 14],
-  '13sus4': [0, 5, 7, 10, 14, 21],
+  '7sus2/4': [0, 2, 5, 7, 10],
 };
 
-const TYPE_LABELS = { 'maj': '', 'b5': '(♭5)', 'dim': '°', 'dim7': '°7', 'm7b5add11': 'm7♭5(11)' };
-
 export function typeLabel(type) {
-  if (type in TYPE_LABELS) return TYPE_LABELS[type];
+  if (type === 'maj') return '';
   return type.replace(/b/g, '♭').replace(/#/g, '♯');
 }
 
-// The six positions of the extensions dial.
-export const EXT_LABELS = ['5', '3', '7', '9', '11', '13'];
+// The four positions of the extensions dial: triad, then three levels of colour.
+export const EXT_LABELS = ['3', '7', '9', '11'];
+export const EXT_NAMES = ['triads', 'sevenths', 'ninths', 'elevenths'];
 
-// What each chord family becomes at each dial position.
-// The natural 11 clashes with a major third, so major chords take the ♯11 and
-// plain dominants turn into the "11 chord" (9sus4) at that position.
+// What each chord family becomes at each dial position. Every entry is one of
+// the 31 types above. A natural 11th clashes with a major third, so at the last
+// position chords with a major third take the 13th or the sharp 11th instead.
 export const LADDERS = {
-  maj: ['5', 'maj', 'maj7', 'maj9', 'maj9#11', 'maj13#11'],
-  min: ['5', 'm', 'm7', 'm9', 'm11', 'm13'],
-  domMaj: ['5', 'maj', '7', '9', '9sus4', '13'],
-  domMin: ['5', 'maj', '7', '7b9', '7#9', '7b9b13'],
-  domLyd: ['5', 'maj', '7', '9', '9#11', '13#11'],
-  sus: ['5', 'sus4', '7sus4', '9sus4', '9sus4', '13sus4'],
-  hdim: ['b5', 'dim', 'm7b5', 'm7b5add11', 'm11b5', 'm7b5b13'],
-  dim: ['b5', 'dim', 'dim7', 'dim7', 'dim7', 'dim7'],
+  maj: ['maj', 'maj7', 'maj9', 'maj13'],
+  lyd: ['maj', 'maj7', 'maj9', 'maj9#11'], // the sharp 11th is in the key
+  lydB: ['maj', 'maj7', 'maj7#11', 'maj9#11'], // borrowed, and its 9th is outside the key
+  min: ['m', 'm7', 'm9', 'm11'],
+  min6: ['m', 'm6', 'm6/9', 'm6/11'], // a minor chord at rest
+  minB: ['m', 'm6', 'm6/9', 'm6maj7'], // the borrowed minor iv
+  inv: ['m#5', 'm7#5', 'm7#5', 'm7#5'], // a major chord with its third in the bass
+  hdim: ['m7b5', 'm7b5', 'm7b5', 'm7b5'],
+  domMaj: ['maj', '7', '9', '13'], // resolves to a major chord
+  domMin: ['maj', '7', '7b9', '7b9b13'], // resolves to a minor chord
+  domAlt: ['maj', '7', '7#9', '7#9b13'],
+  domLyd: ['maj', '7', '9', '9#11'], // tritone substitutes and backdoor dominants
+  sus: ['sus4', '7sus4', '7sus2/4', '7sus2/4'],
+  sus2: ['sus2', 'sus2/4', '7sus2', '7sus2/4'],
 };
 
 // Harmonic function, used for colour and the readout.
@@ -114,31 +109,31 @@ const c = (r, f, n, fn, extra) => ({ r, f, n, fn, ...extra });
 const MAJOR = [
   [c(0, 'maj', 'I', 'T'), c(0, 'domMaj', 'V/IV', 'A', { to: 'IV' })],
   [c(9, 'domMin', 'V/ii', 'A', { to: 'ii', third: true }), c(1, 'domLyd', '♭II7', 'X', { to: 'I' })],
-  [c(2, 'min', 'ii', 'S'), c(2, 'sus', 'IIsus', 'S')],
-  [c(11, 'domMin', 'V/iii', 'A', { to: 'iii', third: true }), c(3, 'maj', '♭III', 'B')],
-  [c(4, 'min', 'iii', 'T'), c(4, 'sus', 'IIIsus', 'T')],
-  [c(5, 'maj', 'IV', 'S'), c(5, 'min', 'iv', 'B')],
+  [c(2, 'min', 'ii', 'S'), c(2, 'sus2', 'IIsus', 'S')],
+  [c(11, 'domAlt', 'V/iii', 'A', { to: 'iii', third: true }), c(3, 'lyd', '♭III', 'B')],
+  [c(4, 'min', 'iii', 'T'), c(4, 'inv', 'I⁶', 'T')],
+  [c(5, 'lyd', 'IV', 'S'), c(5, 'minB', 'iv', 'B')],
   [c(2, 'domMaj', 'V/V', 'A', { to: 'V', third: true }), c(6, 'hdim', '♯ivø', 'X', { to: 'V' })],
   [c(7, 'domMaj', 'V', 'D'), c(7, 'sus', 'Vsus', 'D')],
-  [c(4, 'domMin', 'V/vi', 'A', { to: 'vi', third: true }), c(8, 'maj', '♭VI', 'B')],
-  [c(9, 'min', 'vi', 'T'), c(9, 'sus', 'VIsus', 'T')],
-  [c(10, 'maj', '♭VII', 'B'), c(10, 'domLyd', '♭VII7', 'B', { to: 'I' })],
-  [c(11, 'hdim', 'viiø', 'D'), c(11, 'dim', 'vii°7', 'D')],
+  [c(4, 'domMin', 'V/vi', 'A', { to: 'vi', third: true }), c(8, 'lydB', '♭VI', 'B')],
+  [c(9, 'min', 'vi', 'T'), c(9, 'inv', 'IV⁶', 'S')],
+  [c(10, 'lyd', '♭VII', 'B'), c(10, 'domLyd', '♭VII7', 'B', { to: 'I' })],
+  [c(11, 'hdim', 'viiø', 'D'), c(11, 'inv', 'V⁶', 'D')],
 ];
 
 const MINOR = [
-  [c(0, 'min', 'i', 'T'), c(0, 'sus', 'Isus', 'T')],
-  [c(1, 'maj', '♭II', 'S'), c(1, 'domLyd', '♭II7', 'X', { to: 'i' })],
+  [c(0, 'min', 'i', 'T'), c(0, 'min6', 'i6', 'T')],
+  [c(1, 'lyd', '♭II', 'S'), c(1, 'domLyd', '♭II7', 'X', { to: 'i' })],
   [c(2, 'hdim', 'iiø', 'S'), c(2, 'domMaj', 'V/V', 'A', { to: 'V' })],
   [c(3, 'maj', '♭III', 'T'), c(3, 'domMaj', 'V/♭VI', 'A', { to: '♭VI' })],
-  [c(0, 'domMin', 'V/iv', 'A', { to: 'iv', third: true }), c(0, 'maj', 'I', 'B', { third: true })],
+  [c(0, 'domAlt', 'V/iv', 'A', { to: 'iv', third: true }), c(0, 'maj', 'I', 'B', { third: true })],
   [c(5, 'min', 'iv', 'S'), c(5, 'domMaj', 'IV7', 'B')],
   [c(2, 'domMaj', 'V/V', 'A', { to: 'V', third: true }), c(6, 'hdim', '♯ivø', 'X', { to: 'V' })],
   [c(7, 'domMin', 'V', 'D'), c(7, 'min', 'v', 'D')],
-  [c(8, 'maj', '♭VI', 'S'), c(8, 'domLyd', '♭VI7', 'X', { to: 'V' })],
-  [c(9, 'hdim', 'viø', 'X'), c(9, 'dim', 'vi°7', 'X')],
+  [c(8, 'lyd', '♭VI', 'S'), c(8, 'domLyd', '♭VI7', 'X', { to: 'V' })],
+  [c(9, 'hdim', 'viø', 'X'), c(9, 'inv', 'IV⁶', 'B')],
   [c(10, 'domMaj', '♭VII', 'D', { to: '♭III' }), c(10, 'sus', '♭VIIsus', 'D')],
-  [c(11, 'dim', 'vii°7', 'D'), c(11, 'hdim', 'viiø', 'D')],
+  [c(11, 'hdim', 'viiø', 'D'), c(11, 'inv', 'V⁶', 'D')],
 ];
 
 export function degreeTable(minor) {
@@ -154,12 +149,12 @@ export function degreeForKey(key, tonic, layout) {
 
 // The chord a key plays.
 //   settings: { tonic 0-11, minor bool, layout 'static'|'real' }
-//   options:  { level 0-5 (dial position), alt bool (Shift) }
+//   options:  { level 0-3 (dial position), alt bool (Shift) }
 export function chordFor(settings, key, { level = 1, alt = false } = {}) {
   const { tonic, minor, layout } = settings;
   const degree = degreeForKey(key, tonic, layout);
   const entry = degreeTable(minor)[degree][alt ? 1 : 0];
-  const lvl = Math.max(0, Math.min(5, Math.round(level)));
+  const lvl = Math.max(0, Math.min(EXT_LABELS.length - 1, Math.round(level)));
   const type = LADDERS[entry.f][lvl];
   const intervals = CHORD_TYPES[type];
   const root = mod(tonic + entry.r, 12);
@@ -170,7 +165,7 @@ export function chordFor(settings, key, { level = 1, alt = false } = {}) {
 
   const fifth = intervals.includes(7) ? 7 : intervals.includes(6) ? 6 : intervals.includes(8) ? 8 : 7;
   const third = intervals.includes(4) ? 4 : intervals.includes(3) ? 3 : null;
-  const altInterval = entry.third && third !== null && lvl > 0 ? third : fifth;
+  const altInterval = entry.third && third !== null ? third : fifth;
 
   return {
     key,
@@ -183,6 +178,8 @@ export function chordFor(settings, key, { level = 1, alt = false } = {}) {
     family: entry.f,
     intervals,
     symbol: rootName + typeLabel(type),
+    // A minor chord with a sharp fifth is a major chord over its third: Em♯5 is C/E.
+    alias: entry.f === 'inv' ? `${noteName(root + 8, flats)}${lvl > 0 ? 'add9' : ''}/${rootName}` : null,
     roman: entry.n,
     fn: entry.fn,
     fnName: FUNCTIONS[entry.fn],
@@ -193,13 +190,10 @@ export function chordFor(settings, key, { level = 1, alt = false } = {}) {
   };
 }
 
-// Which chord tones a keyboard player would actually put down.
-// Big chords lose the perfect fifth, and a 13th chord loses its natural 11th.
+// Which chord tones a keyboard player would actually put down:
+// five-note chords and bigger lose the perfect fifth.
 export function voicingIntervals(intervals) {
-  let t = [...intervals];
-  if (t.length >= 5) t = t.filter((x) => x !== 7);
-  if (t.length >= 6 && t.includes(21) && t.includes(17)) t = t.filter((x) => x !== 17);
-  return t;
+  return intervals.length >= 5 ? intervals.filter((x) => x !== 7) : [...intervals];
 }
 
 // Place a chord around a centre pitch. Every note lands in the octave around

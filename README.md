@@ -2,7 +2,7 @@
 
 A harmony instrument that runs in the browser. Pick a home key, and each of the
 twelve keys plays a whole chord that belongs to it. A dial adds sevenths,
-ninths, elevenths and thirteenths. Four sound modules (Keys, Bass, Arp, Pad)
+ninths and elevenths. Four sound modules (Keys, Bass, Arp, Pad)
 follow whatever chord you play, and a strum plate lets you pick through its
 notes one at a time.
 
@@ -60,46 +60,68 @@ Major home key, shown in C:
 |---|---|---|
 | 1 | C (I) | C7, leads to F |
 | ♭2 | A7, leads to Dm | D♭7, tritone substitute |
-| 2 | Dm (ii) | Dsus |
+| 2 | Dm (ii) | Dsus2 |
 | ♭3 | B7, leads to Em | E♭, borrowed |
-| 3 | Em (iii) | Esus |
-| 4 | F (IV) | Fm, borrowed |
-| ♯4 | D7, leads to G | F♯ø |
-| 5 | G (V) | Gsus |
+| 3 | Em (iii) | C with E in the bass (written Em♯5) |
+| 4 | F (IV) | Fm6, borrowed |
+| ♯4 | D7, leads to G | F♯m7♭5 |
+| 5 | G (V) | Gsus4 |
 | ♭6 | E7, leads to Am | A♭, borrowed |
-| 6 | Am (vi) | Asus |
+| 6 | Am (vi) | F with A in the bass (Am♯5) |
 | ♭7 | B♭, borrowed | B♭7, backdoor dominant |
-| 7 | Bø (vii) | B°7 |
+| 7 | Bm7♭5 (vii) | G with B in the bass (Bm♯5) |
 
 Minor home key, shown in C minor:
 
 | Key | Chord | Shift |
 |---|---|---|
-| 1 | Cm (i) | Csus |
+| 1 | Cm (i) | Cm6 |
 | ♭2 | D♭, Neapolitan | D♭7, tritone substitute |
-| 2 | Dø (ii) | D7, leads to G |
+| 2 | Dm7♭5 (ii) | D7, leads to G |
 | ♭3 | E♭ (III) | E♭7, leads to A♭ |
 | 3 | C7, leads to Fm | C major |
 | 4 | Fm (iv) | F7 |
-| ♯4 | D7, leads to G | F♯ø |
+| ♯4 | D7, leads to G | F♯m7♭5 |
 | 5 | G (V) | Gm |
 | ♭6 | A♭ (VI) | A♭7 |
-| 6 | Aø | A°7 |
-| ♭7 | B♭ (VII) | B♭sus |
-| 7 | B°7 | Bø |
+| 6 | Am7♭5 | F with A in the bass (Am♯5) |
+| ♭7 | B♭ (VII) | B♭sus4 |
+| 7 | Bm7♭5 | G with B in the bass (Bm♯5) |
 
-**Extensions dial.** Six positions: 5, 3, 7, 9, 11, 13. What gets added depends
-on the chord's job, so the result stays in key where it can:
+**Chord vocabulary.** Notia plays exactly the 31 chord types in the chord table
+shown in Nopia's own video, on all twelve roots:
 
-| Chord kind | 5 | 3 | 7 | 9 | 11 | 13 |
-|---|---|---|---|---|---|---|
-| Major | 5 | maj | maj7 | maj9 | maj9♯11 | maj13♯11 |
-| Minor | 5 | m | m7 | m9 | m11 | m13 |
-| Dominant going to a major chord | 5 | maj | 7 | 9 | 9sus4 | 13 |
-| Dominant going to a minor chord | 5 | maj | 7 | 7♭9 | 7♯9 | 7♭9♭13 |
-| Tritone substitute, backdoor | 5 | maj | 7 | 9 | 9♯11 | 13♯11 |
-| Suspended | 5 | sus4 | 7sus4 | 9sus4 | 9sus4 | 13sus4 |
-| Half-diminished | ♭5 | ° | m7♭5 | m7♭5(11) | m11♭5 | m7♭5♭13 |
+- major: maj, maj7, maj9, maj13, maj7♯11, maj9♯11
+- minor: m, m♯5, m6, m6maj7, m6/9, m6/11, m7, m7♭5, m7♯5, m9, m11
+- dominant: 7, 9, 13, 7♭9, 7♯9, 7♭9♭13, 7♯9♭13, 9♯11
+- suspended: sus2, sus4, sus2/4, 7sus2, 7sus4, 7sus2/4
+
+That table says which chords exist, not which key and dial position produce
+each one. The mapping here is this project's reading of it.
+
+**Extensions dial.** Four positions: 3, 7, 9, 11. What gets added depends on the
+chord's job. A natural 11th clashes with a major third, so at the last
+position those chords take the 13th or the sharp 11th instead.
+
+| Chord kind | 3 | 7 | 9 | 11 |
+|---|---|---|---|---|
+| Major (I) | maj | maj7 | maj9 | maj13 |
+| Major where the ♯11 is in key (IV) | maj | maj7 | maj9 | maj9♯11 |
+| Borrowed ♭VI in a major key | maj | maj7 | maj7♯11 | maj9♯11 |
+| Minor | m | m7 | m9 | m11 |
+| Minor at rest (i with Shift) | m | m6 | m6/9 | m6/11 |
+| Borrowed minor iv | m | m6 | m6/9 | m6maj7 |
+| Major chord with its third in the bass | m♯5 | m7♯5 | m7♯5 | m7♯5 |
+| Half-diminished | m7♭5 | m7♭5 | m7♭5 | m7♭5 |
+| Dominant going to a major chord | maj | 7 | 9 | 13 |
+| Dominant going to a minor chord | maj | 7 | 7♭9 | 7♭9♭13 |
+| Dominant of iii, and of iv in minor | maj | 7 | 7♯9 | 7♯9♭13 |
+| Tritone substitute, backdoor | maj | 7 | 9 | 9♯11 |
+| Suspended 4th | sus4 | 7sus4 | 7sus2/4 | 7sus2/4 |
+| Suspended 2nd | sus2 | sus2/4 | 7sus2 | 7sus2/4 |
+
+The table has no diminished triad, so the half-diminished chords are m7♭5 at
+every dial position.
 
 **Voicing.** The fader sets the register. Every chord is placed in the octave
 around that point, so changing chord or home key picks the nearest inversion
@@ -166,7 +188,7 @@ the layout needs.
 | Keys | Does |
 |---|---|
 | A W S E D F T G Y H U J | The twelve chord keys |
-| 1 to 6 | Extensions dial |
+| 1 to 4 | Extensions dial |
 | Shift | Second chord |
 | Space | Hold on or off |
 | Z X C V B N M , . / | Strum strings 1 to 10 |
