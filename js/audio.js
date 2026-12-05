@@ -8,14 +8,14 @@ const midiToHz = (n) => 440 * 2 ** ((n - 69) / 12);
 const SOUNDS = {
   keys: {
     tines: {
-      oscs: [{ type: 'sine', gain: 1 }, { type: 'sine', ratio: 2, gain: 0.1 }],
-      fm: { ratio: 1, index: 1.5, decay: 0.3, sustain: 0.12 },
-      env: { a: 0.002, d: 2.4, s: 0, r: 0.2 }, gain: 0.5,
+      oscs: [{ type: 'sine', gain: 1 }, { type: 'sine', ratio: 2, gain: 0.14 }, { type: 'sine', ratio: 4, gain: 0.03 }],
+      fm: { ratio: 1, index: 0.6, decay: 0.4, sustain: 0.5 },
+      env: { a: 0.028, d: 2.6, s: 0, r: 0.25 }, gain: 0.5,
     },
     felt: {
       oscs: [{ type: 'triangle', gain: 1 }, { type: 'sine', ratio: 2, gain: 0.25 }, { type: 'sine', ratio: 3, gain: 0.07 }],
-      filter: { cutoff: 1300, env: 2400, decay: 0.5, q: 0.4 },
-      env: { a: 0.004, d: 1.9, s: 0, r: 0.25 }, gain: 0.55,
+      filter: { cutoff: 1100, env: 700, decay: 0.5, q: 0.4 },
+      env: { a: 0.035, d: 2.2, s: 0, r: 0.3 }, gain: 0.55,
     },
     pluck: {
       oscs: [{ type: 'sawtooth', gain: 0.6 }, { type: 'square', detune: 7, gain: 0.3 }],
@@ -30,12 +30,12 @@ const SOUNDS = {
   bass: {
     round: {
       oscs: [{ type: 'sawtooth', gain: 0.7 }, { type: 'sine', gain: 0.6 }],
-      filter: { cutoff: 260, env: 900, decay: 0.25, q: 1.5 },
-      env: { a: 0.004, d: 0.4, s: 0.75, r: 0.12 }, gain: 0.75,
+      filter: { cutoff: 240, env: 300, decay: 0.3, q: 1 },
+      env: { a: 0.02, d: 0.4, s: 0.75, r: 0.14 }, gain: 0.75,
     },
     sub: {
       oscs: [{ type: 'sine', gain: 1 }, { type: 'triangle', gain: 0.2 }],
-      env: { a: 0.006, d: 0.3, s: 0.9, r: 0.14 }, gain: 0.9,
+      env: { a: 0.02, d: 0.3, s: 0.9, r: 0.16 }, gain: 0.9,
     },
     pick: {
       oscs: [{ type: 'square', gain: 0.5 }, { type: 'sawtooth', gain: 0.4 }],
@@ -63,7 +63,7 @@ const SOUNDS = {
   pad: {
     warm: {
       oscs: [{ type: 'sawtooth', detune: -9, gain: 0.5 }, { type: 'sawtooth', detune: 9, gain: 0.5 }, { type: 'sine', ratio: 0.5, gain: 0.3 }],
-      filter: { cutoff: 900, env: 0, decay: 1, q: 0.7 },
+      filter: { cutoff: 700, env: 0, decay: 1, q: 0.7 },
       env: { a: 0.5, d: 1, s: 0.85, r: 1.4 }, gain: 0.22,
     },
     strings: {

@@ -74,7 +74,7 @@ export function defaultState() {
     bass: { on: true, vol: 0.75, tone: 0.5, octave: 0, sound: 'round', mode: 'linked', pattern: 'pulse' },
     arp: { on: false, vol: 0.55, tone: 0.5, octave: 1, sound: 'pluck', pattern: 'up', rate: '1/16', range: 2, gate: 0.6 },
     pad: { on: true, vol: 0.5, tone: 0.5, octave: 0, sound: 'warm' },
-    fx: { filter: 0.5, drive: 0.1, tape: 0.15, delay: 0.15, reverb: 0.3, volume: 0.8 },
+    fx: { filter: 0.5, drive: 0.05, tape: 0.2, delay: 0.15, reverb: 0.35, volume: 0.8 },
   };
 }
 
