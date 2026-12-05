@@ -200,7 +200,7 @@ the layout needs. A 37-key one adds the home-key octave below.
   exactly the default layout (home key, chords, strum), and it has the same
   knobs, faders and pads as the MiniLab 3.
 
-- **Arturia MiniLab 3** is the closest fit: 25 keys, 8 knobs, 4 faders, 8 pads
+- **Arturia MiniLab 3** is the 25-key version: 25 keys, 8 knobs, 4 faders, 8 pads
   and touch strips for bend and modulation. A fader for voicing and a strip
   for the extensions dial map well onto this instrument. There is a starting
   map for it, based on its factory preset; it has not been checked against
