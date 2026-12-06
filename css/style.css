@@ -240,6 +240,22 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; height: 
 
 /* ---- strum ----------------------------------------------------------- */
 
+[hidden] { display: none !important; }
+.plate-switch { align-self: center; }
+.plate-switch button { padding: 4px 12px; }
+.leadkeys {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; height: 104px;
+  touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+.lkey {
+  display: grid; align-items: end; justify-items: center; padding-bottom: 6px; pointer-events: none;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--raised);
+}
+.lkey.upper { height: 64%; background: color-mix(in oklab, var(--ink) 16%, var(--raised)); }
+.lkey-name { font: 500 11px var(--mono); color: var(--ink); }
+.lkey.moved .lkey-name { color: var(--muted); opacity: 0.75; }
+.lkey.held { background: var(--ink); border-color: var(--ink); }
+.lkey.held .lkey-name { color: var(--panel); opacity: 1; }
 .touch-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap); }
 .strum {
   display: grid; grid-template-columns: repeat(12, 1fr); height: 104px; border-radius: 12px; background: var(--raised);
@@ -265,7 +281,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; height: 
 
 /* ---- modules --------------------------------------------------------- */
 
-.modules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+.modules { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
 .module-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .power {
   display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 2px 0;
@@ -342,6 +358,7 @@ body.learning [data-learn].learn-target { outline-style: solid; outline-color: v
   .stage, .rack, .help-grid { grid-template-columns: minmax(0, 1fr); }
   .controller { grid-column: 1; }
   .ckeys { gap: 4px; }
+  .lkey:nth-child(n+14) { display: none; }
   .ckey { height: 92px; padding: 6px 2px 12px; border-radius: 9px; }
   .ckey::after { left: 4px; right: 4px; }
   .ckey-sym, .ckey-sym.long { font-size: 12px; letter-spacing: -0.03em; }

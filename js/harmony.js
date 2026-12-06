@@ -301,6 +301,59 @@ export function strumNotes(chord, { centre = 60, count = 12 } = {}) {
   return ladder.slice(0, count);
 }
 
+// ---- lead: which notes fit over a chord ----------------------------------
+
+const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
+const MINOR_SCALE = [0, 2, 3, 5, 7, 8, 10];
+
+// The scale a chord implies when it steps outside the home key, counted from
+// the chord's root.
+const FAMILY_SCALES = {
+  maj: [0, 2, 4, 5, 7, 9, 11],
+  lyd: [0, 2, 4, 6, 7, 9, 11],
+  lydB: [0, 2, 4, 6, 7, 9, 11],
+  min: [0, 2, 3, 5, 7, 9, 10], // dorian
+  min6: [0, 2, 3, 5, 7, 9, 11], // melodic minor
+  inv: [0, 1, 3, 5, 7, 8, 10], // the major scale of the chord it stands for
+  hdim: [0, 2, 3, 5, 6, 8, 10],
+  dim: [0, 2, 3, 5, 6, 8, 9, 11],
+  domMaj: [0, 2, 4, 5, 7, 9, 10], // mixolydian
+  domMin: [0, 1, 4, 5, 7, 8, 10], // the harmonic minor of the chord it leads to
+  domAlt: [0, 1, 3, 4, 6, 8, 10],
+  domLyd: [0, 2, 4, 6, 7, 9, 10],
+  sus: [0, 2, 5, 7, 9, 10],
+  sus2: [0, 2, 5, 7, 9, 10],
+};
+
+// Pitch classes that sound right over a chord. A chord that belongs to the
+// home key takes the home scale. Any other takes its own scale, which always
+// holds every chord tone and nothing a semitone away from one it had to add.
+export function scaleFor(chord, { tonic, minor }) {
+  const home = (minor ? MINOR_SCALE : MAJOR_SCALE).map((i) => mod(tonic + i, 12));
+  if (!chord || chord.pcs.every((pc) => home.includes(pc))) return home;
+  let scale = FAMILY_SCALES[chord.family].map((i) => mod(chord.root + i, 12));
+  for (const pc of chord.pcs) {
+    if (scale.includes(pc)) continue;
+    scale = scale.filter((s) => chord.pcs.includes(s) || (mod(s - pc, 12) !== 1 && mod(pc - s, 12) !== 1));
+    scale.push(pc);
+  }
+  return scale;
+}
+
+// Move a played note to the nearest one that fits (the lower one on a tie).
+//   mode: 'free' (leave it alone) | 'scale' | 'chord' (chord tones only)
+export function snapNote(note, chord, settings, mode = 'scale') {
+  if (mode === 'free') return note;
+  const pcs = mode === 'chord'
+    ? (chord ? chord.pcs : [0, settings.minor ? 3 : 4, 7].map((i) => mod(settings.tonic + i, 12)))
+    : scaleFor(chord, settings);
+  for (let d = 0; d <= 6; d++) {
+    if (pcs.includes(mod(note - d, 12))) return note - d;
+    if (pcs.includes(mod(note + d, 12))) return note + d;
+  }
+  return note;
+}
+
 // Bass register: the root lands between E1 and D♯2.
 export function bassNote(pc) {
   return 28 + mod(pc - 28, 12);

@@ -96,10 +96,12 @@
   <section class="panel touch" aria-labelledby="h-strum">
     <div class="panel-head">
       <h2 id="h-strum">Strum</h2>
-      <p>Drag across the strings to play the chord one note at a time.</p>
+      <div class="seg plate-switch" id="plate" data-learn="plate" role="group" aria-label="Strum or lead"></div>
+      <p id="plateHint"></p>
     </div>
     <div class="touch-row">
       <div class="strum" id="strum" aria-label="Strum plate"></div>
+      <div class="leadkeys" id="leadkeys" aria-label="Lead keyboard" hidden></div>
       <div class="basspads">
         <button type="button" class="btn pad-btn" id="bassRoot" data-learn="act:bassRoot">Bass<strong id="bassRootName">C</strong><small>root</small></button>
         <button type="button" class="btn pad-btn" id="bassAlt" data-learn="act:bassAlt">Bass<strong id="bassAltName">G</strong><small>alternate</small></button>
@@ -162,7 +164,7 @@
           <dt><kbd>Shift</kbd></dt><dd>Second chord for the next key</dd>
           <dt><kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd> <kbd>0</kbd> <kbd>-</kbd></dt><dd>Hold for a major, minor, dominant, sus or dim chord on any key</dd>
           <dt><kbd>Space</kbd></dt><dd>Hold on or off</dd>
-          <dt><kbd>Z</kbd> to <kbd>/</kbd></dt><dd>Strum strings 1 to 10</dd>
+          <dt><kbd>Z</kbd> to <kbd>/</kbd></dt><dd>Strum strings 1 to 10, or ten lead notes from C4 when the plate is set to Lead</dd>
           <dt><kbd>K</kbd> <kbd>L</kbd></dt><dd>Bass root and alternate</dd>
           <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Home key down or up</dd>
           <dt><kbd>Q</kbd> <kbd>R</kbd></dt><dd>Major or minor, static or real layout</dd>
@@ -174,14 +176,14 @@
         <h3>MIDI keyboard</h3>
         <dl>
           <dt>Chord octave</dt><dd>Twelve keys from the note chosen above (C3 by default) play chords</dd>
-          <dt>Octave above</dt><dd>Strum strings, low to high</dd>
+          <dt>Octave above</dt><dd>Strum strings, low to high. Set the plate to Lead and every key above the chords plays melody instead</dd>
           <dt>Octave below</dt><dd>Sets the home key</dd>
           <dt>Mod wheel</dt><dd>Extensions dial</dd>
           <dt>Pitch bend</dt><dd>Bends every module</dd>
           <dt>Sustain pedal</dt><dd>Hold</dd>
           <dt>Pads 1 to 8</dt><dd>Bass root, bass alternate, Shift, major or minor, then Keys, Bass, Arp and Pad on or off</dd>
         </dl>
-        <p>Each module sends on its own channel: Keys 1, Bass 2, Arp 3, Pad 4.</p>
+        <p>Each module sends on its own channel: Keys 1, Bass 2, Arp 3, Pad 4, Lead 5.</p>
       </div>
     </div>
   </details>

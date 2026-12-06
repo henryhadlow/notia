@@ -2,9 +2,9 @@
 // when, and hands them to "sinks" (the built-in synth, MIDI out).
 // It knows nothing about the DOM or Web Audio, so it runs under node for tests.
 
-import { chordFor, voiceChord, strumNotes, bassNotes, sameChord, mod, QUALITIES, QUALITY_NAMES } from './harmony.js';
+import { chordFor, voiceChord, strumNotes, bassNotes, sameChord, snapNote, mod, QUALITIES, QUALITY_NAMES } from './harmony.js';
 
-export const MODULES = ['keys', 'bass', 'arp', 'pad'];
+export const MODULES = ['keys', 'bass', 'arp', 'pad', 'lead'];
 
 export const RATES = { '1/4': 1, '1/8': 0.5, '1/8T': 1 / 3, '1/16': 0.25, '1/16T': 1 / 6, '1/32': 0.125 };
 
@@ -40,6 +40,7 @@ export const SOUND_NAMES = {
   bass: ['round', 'sub', 'pick'],
   arp: ['pluck', 'bell', 'square'],
   pad: ['warm', 'strings', 'glass'],
+  lead: ['soft', 'reed', 'bright'],
 };
 
 const float = (min, max, label) => ({ type: 'float', min, max, label });
@@ -74,6 +75,8 @@ export const PARAMS = {
   'arp.rate': pick(Object.keys(RATES), 'Arp rate'),
   'arp.range': int(1, 3, 'Arp range'),
   'arp.gate': float(0.1, 1, 'Arp gate'),
+  'plate': pick(['strum', 'lead'], 'Upper keys'),
+  'lead.snap': pick(['free', 'scale', 'chord'], 'Lead notes'),
 };
 for (const m of MODULES) {
   const name = m[0].toUpperCase() + m.slice(1);
@@ -87,11 +90,12 @@ for (const m of MODULES) {
 export function defaultState() {
   return {
     tonic: 0, minor: false, layout: 'static', ext: 2, quality: 'key', altLock: false, hold: false,
-    voicing: 60, spread: 'open', tempo: 96, time: '4/4', swing: 0,
+    voicing: 60, spread: 'open', tempo: 96, time: '4/4', swing: 0, plate: 'strum',
     keys: { on: true, vol: 0.8, tone: 0.5, octave: 0, sound: 'tines' },
     bass: { on: true, vol: 0.75, tone: 0.5, octave: 0, sound: 'round', mode: 'linked', pattern: 'pulse', waltz: 'waltz' },
     arp: { on: false, vol: 0.55, tone: 0.5, octave: 1, sound: 'pluck', pattern: 'up', rate: '1/16', range: 2, gate: 0.6 },
     pad: { on: true, vol: 0.5, tone: 0.5, octave: 0, sound: 'warm' },
+    lead: { on: true, vol: 0.7, tone: 0.5, octave: 0, sound: 'soft', snap: 'scale' },
     fx: { filter: 0.5, drive: 0.05, tape: 0.2, delay: 0.15, reverb: 0.35, volume: 0.8 },
   };
 }
@@ -116,6 +120,7 @@ export class Instrument {
     this.qualityHold = null; // chord type held down for the moment, or null
     this.sounding = { keys: new Set(), bass: new Set(), pad: new Set() };
     this.bassPads = { root: false, alt: false };
+    this.leadDown = new Map(); // key played -> { out, vel, start, taped }
 
     this.t0 = 0; // clock time of beat zero
     this.arpStep = 0;
@@ -415,6 +420,45 @@ export class Instrument {
     this.emit('bassPad', which, !!on);
   }
 
+  // ---- lead ---------------------------------------------------------------
+
+  // The note a lead key will actually sound over the current chord.
+  leadTarget(note) {
+    return snapNote(note, this.active?.chord ?? this.last, this.state, this.state.lead.snap);
+  }
+
+  leadOn(note, vel = 0.8, time) {
+    const s = this.state.lead;
+    if (!s.on || this.leadDown.has(note)) return;
+    const t = time ?? this.clock.now();
+    this.touch(t);
+    const out = this.leadTarget(note) + 12 * s.octave;
+    this.leadDown.set(note, { out, vel, start: t, taped: false });
+    this.noteOn('lead', out, vel, t);
+    this.emit('lead', note, true);
+  }
+
+  leadOff(note, time) {
+    const d = this.leadDown.get(note);
+    if (!d) return;
+    const t = time ?? this.clock.now();
+    this.leadDown.delete(note);
+    this.noteOff('lead', d.out, t);
+    this.tapeLead(d, t);
+    this.emit('lead', note, false);
+  }
+
+  // Lead notes go on the loop whole, with their length, so none can hang.
+  tapeLead(d, end) {
+    if (d.taped) return;
+    d.taped = true;
+    this.record({ kind: 'lead', note: d.out, vel: d.vel, dur: Math.max(0.05, (end - d.start) / this.spb()) }, d.start);
+  }
+
+  releaseLead() {
+    for (const note of [...this.leadDown.keys()]) this.leadOff(note);
+  }
+
   setBend(semitones) {
     for (const s of this.sinks) s.bend?.(semitones);
   }
@@ -439,6 +483,7 @@ export class Instrument {
   panic() {
     this.held = [];
     if (this.qualityHold) { this.qualityHold = null; this.emit('quality', this.quality); }
+    this.releaseLead();
     this.bassPads = { root: false, alt: false };
     if (this.loopRunning() || this.loop.mode === 'armed') this.loopStop();
     this.clearChord();
@@ -584,6 +629,7 @@ export class Instrument {
     const L = this.loop;
     const slot = L.slots[L.slot];
     const now = this.clock.now();
+    for (const d of this.leadDown.values()) this.tapeLead(d, now); // notes still held end here
     const played = this.beatAt(now) - L.origin;
     slot.bar = this.beatsPerBar();
     slot.length = Math.max(1, Math.round(played / slot.bar)) * slot.bar; // whole bars
@@ -662,6 +708,7 @@ export class Instrument {
       else if (e.kind === 'clear') { if (!this.held.length) this.clearChord(t, opts); }
       else if (e.kind === 'strum') this.strum(e.index, e.vel, t, opts);
       else if (e.kind === 'bass') this.bassPad(e.which, e.on, t, opts);
+      else if (e.kind === 'lead') this.play('lead', e.note, e.vel, t, e.dur * this.spb());
     }
   }
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CHORD_TYPES, NOPIA_TABLE, LADDERS, EXT_LABELS, QUALITIES, chordFor, degreeTable, voiceChord, strumNotes, bassNotes, mod,
+  CHORD_TYPES, NOPIA_TABLE, LADDERS, EXT_LABELS, QUALITIES, chordFor, scaleFor, snapNote, degreeTable, voiceChord, strumNotes, bassNotes, mod,
 } from '../js/harmony.js';
 
 const C = { tonic: 0, minor: false, layout: 'static' };
@@ -217,4 +217,40 @@ test('rootless voicings leave the root out of chords with four notes or more', (
   assert.deepEqual(pcs(0, 1), [0, 4, 7]); // a triad keeps its root
   const notes = voiceChord(chordFor(C, 2, { level: 3 }), { centre: 60, spread: 'rootless' });
   assert.ok(Math.max(...notes) - Math.min(...notes) < 12);
+});
+
+test('a chord in the home key takes the home scale, one outside it brings its own', () => {
+  const sorted = (a) => [...a].sort((x, y) => x - y);
+  assert.deepEqual(sorted(scaleFor(chordFor(C, 2, { level: 2 }), C)), [0, 2, 4, 5, 7, 9, 11]); // Dm7
+  assert.deepEqual(sorted(scaleFor(chordFor(C, 8, { level: 2 }), C)), [0, 2, 4, 5, 8, 9, 11]); // E7: A harmonic minor
+  assert.deepEqual(sorted(scaleFor(chordFor(C, 10, { level: 2 }), C)), [0, 2, 4, 5, 7, 9, 10]); // B flat maj7: lydian
+  assert.deepEqual(sorted(scaleFor(chordFor(C, 0, { level: 4 }), C)), [0, 2, 4, 6, 7, 9, 11]); // Cmaj9 sharp 11 loses its F
+  assert.deepEqual(sorted(scaleFor(null, { tonic: 9, minor: true })), [0, 2, 4, 5, 7, 9, 11]);
+  for (const minor of [false, true]) {
+    for (const quality of ['key', ...Object.keys(QUALITIES)]) {
+      for (let key = 0; key < 12; key++) {
+        for (const alt of [false, true]) {
+          for (let level = 0; level < LEVELS; level++) {
+            const s = { tonic: 0, minor, layout: 'static' };
+            const chord = chordFor(s, key, { level, alt, quality });
+            const scale = scaleFor(chord, s);
+            for (const pc of chord.pcs) assert.ok(scale.includes(pc), chord.symbol);
+            assert.ok(scale.length >= 5 && scale.length <= 9, `${chord.symbol}: ${scale.length} notes`);
+          }
+        }
+      }
+    }
+  }
+});
+
+test('lead notes snap to the nearest note that fits', () => {
+  const e7 = chordFor(C, 8, { level: 2 });
+  assert.equal(snapNote(67, e7, C, 'scale'), 68); // G becomes G sharp over E7
+  assert.equal(snapNote(67, e7, C, 'free'), 67);
+  assert.equal(snapNote(69, e7, C, 'chord'), 68); // A falls to G sharp
+  const cmaj7 = chordFor(C, 0, { level: 2 });
+  assert.equal(snapNote(61, cmaj7, C, 'scale'), 60);
+  assert.equal(snapNote(62, cmaj7, C, 'scale'), 62);
+  assert.equal(snapNote(62, cmaj7, C, 'chord'), 60);
+  assert.equal(snapNote(65, null, C, 'chord'), 64); // no chord yet: the home triad
 });

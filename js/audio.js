@@ -1,4 +1,4 @@
-// Built-in synth: four voices-per-module engines feeding one effects chain.
+// Built-in synth: a voice engine per module, feeding one effects chain.
 // Plain Web Audio nodes, no worklets, so it runs anywhere a browser does.
 
 const midiToHz = (n) => 440 * 2 ** ((n - 69) / 12);
@@ -77,6 +77,23 @@ const SOUNDS = {
       env: { a: 0.7, d: 2, s: 0.8, r: 2.2 }, gain: 0.3,
     },
   },
+  lead: {
+    soft: {
+      oscs: [{ type: 'triangle', gain: 1 }, { type: 'sine', ratio: 2, gain: 0.12 }],
+      filter: { cutoff: 1500, env: 500, decay: 0.3, q: 0.5 },
+      env: { a: 0.03, d: 0.6, s: 0.8, r: 0.25 }, gain: 0.5,
+    },
+    reed: {
+      oscs: [{ type: 'square', gain: 0.5 }, { type: 'sine', gain: 0.5 }],
+      filter: { cutoff: 1100, env: 600, decay: 0.25, q: 1.2 },
+      env: { a: 0.04, d: 0.5, s: 0.85, r: 0.2 }, gain: 0.42,
+    },
+    bright: {
+      oscs: [{ type: 'sawtooth', detune: -6, gain: 0.5 }, { type: 'sawtooth', detune: 6, gain: 0.5 }],
+      filter: { cutoff: 1400, env: 2200, decay: 0.35, q: 1.5 },
+      env: { a: 0.012, d: 0.5, s: 0.75, r: 0.22 }, gain: 0.32,
+    },
+  },
 };
 
 const MAX_VOICES = 48;
@@ -86,8 +103,8 @@ export class AudioEngine {
     this.ctx = null;
     this.voices = new Map(); // "module:note" -> voices, oldest first
     this.all = new Set();
-    this.sounds = { keys: 'tines', bass: 'round', arp: 'pluck', pad: 'warm' };
-    this.tones = { keys: 0.5, bass: 0.5, arp: 0.5, pad: 0.5 };
+    this.sounds = { keys: 'tines', bass: 'round', arp: 'pluck', pad: 'warm', lead: 'soft' };
+    this.tones = { keys: 0.5, bass: 0.5, arp: 0.5, pad: 0.5, lead: 0.5 };
   }
 
   get running() {
@@ -117,7 +134,7 @@ export class AudioEngine {
 
     this.buses = {};
     this.mix = g();
-    for (const m of ['keys', 'bass', 'arp', 'pad']) {
+    for (const m of Object.keys(SOUNDS)) {
       this.buses[m] = g(0.8);
       this.buses[m].connect(this.mix);
     }
@@ -220,7 +237,7 @@ export class AudioEngine {
   }
 
   applyState(state) {
-    for (const m of ['keys', 'bass', 'arp', 'pad']) {
+    for (const m of Object.keys(SOUNDS)) {
       for (const k of ['vol', 'sound', 'tone']) this.param(`${m}.${k}`, state[m][k], state);
     }
     for (const k of Object.keys(state.fx)) this.param(`fx.${k}`, state.fx[k], state);

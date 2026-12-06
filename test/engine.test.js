@@ -250,3 +250,49 @@ test('the looper counts bars of three in three-time', () => {
   run(5.8);
   assert.deepEqual(log.filter((e) => e.on && e.module === 'bass').map((e) => e.note), [36, 29, 36, 29]);
 });
+
+test('lead keys sound while held and follow the chord', () => {
+  const { inst, sounding } = rig();
+  inst.pressKey(8); // E7
+  inst.leadOn(67);
+  assert.deepEqual(sounding('lead'), [68]);
+  inst.leadOff(67);
+  assert.deepEqual(sounding('lead'), []);
+  inst.set('lead.snap', 'free');
+  inst.set('lead.octave', 1);
+  inst.leadOn(67);
+  assert.deepEqual(sounding('lead'), [79]);
+  inst.panic();
+  assert.deepEqual(sounding('lead'), []);
+  inst.set('lead.on', false);
+  inst.leadOn(60);
+  assert.deepEqual(sounding('lead'), []);
+});
+
+test('the looper keeps lead notes with their length', () => {
+  const { inst, run, log, sounding } = rig();
+  inst.set('tempo', 120);
+  inst.set('pad.on', false);
+  inst.set('keys.on', false);
+  inst.loopRec(0);
+  inst.pressKey(0);
+  run(1);
+  inst.leadOn(64);
+  run(0.5);
+  inst.leadOff(64);
+  run(1);
+  inst.leadOn(67); // still held when the loop closes
+  run(1.4);
+  inst.loopRec(0);
+  inst.leadOff(67);
+  inst.releaseKey(0);
+  log.length = 0;
+  run(3.9);
+  const lead = log.filter((e) => e.module === 'lead');
+  assert.deepEqual(lead.filter((e) => e.on).map((e) => e.note), [64, 67]);
+  assert.ok(Math.abs(lead.find((e) => !e.on && e.note === 64).time - lead.find((e) => e.on && e.note === 64).time - 0.5) < 0.03);
+  run(0.2);
+  inst.loopPlay(0);
+  run(2);
+  assert.deepEqual(sounding('lead'), []);
+});

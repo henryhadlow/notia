@@ -1,8 +1,8 @@
-// Web MIDI: controller in, four module channels out, and a learnable mapping.
+// Web MIDI: controller in, one channel out per module, and a learnable mapping.
 
 import { MODULES, PARAMS } from './engine.js';
 
-export const MODULE_CHANNELS = { keys: 0, bass: 1, arp: 2, pad: 3 }; // MIDI channels 1-4
+export const MODULE_CHANNELS = { keys: 0, bass: 1, arp: 2, pad: 3, lead: 4 }; // MIDI channels 1-5
 
 // Things a pad or button can trigger, beyond the settings in PARAMS.
 export const ACTIONS = {
@@ -223,6 +223,9 @@ export class Midi {
     if (offset >= 0 && offset < 12) {
       inst.pressKey(offset, vel);
       this.downNotes.set(id, () => inst.releaseKey(offset));
+    } else if (offset >= 12 && inst.state.plate === 'lead') {
+      inst.leadOn(note, vel); // everything above the chord keys is a melody keyboard
+      this.downNotes.set(id, () => inst.leadOff(note));
     } else if (offset >= 12 && offset <= 24) {
       inst.strum(Math.min(11, offset - 12), vel);
     } else if (offset >= -12 && offset < 0) {

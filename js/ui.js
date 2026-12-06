@@ -192,6 +192,7 @@ export function buildUI(inst, midi, { wake }) {
     $('bassRootName').textContent = noteName(bass.root, flats);
     $('bassAltName').textContent = noteName(bass.alt, flats);
     paintStrings();
+    paintLead();
   };
 
   // ---- extensions dial ----------------------------------------------------
@@ -294,6 +295,79 @@ export function buildUI(inst, midi, { wake }) {
     strings.push(s);
     plate.append(s);
   }
+  // Lead keyboard: two octaves from C4. Each key is labelled with the note it
+  // will sound over the current chord; keys that get moved are shown fainter.
+  const LEAD_LOW = 60;
+  const leadEl = $('leadkeys');
+  const leadKeys = [];
+  for (let i = 0; i < 25; i++) {
+    const k = el('div', { class: `lkey${BLACK.has(i % 12) ? ' upper' : ''}` }, el('span', { class: 'lkey-name' }));
+    leadKeys.push(k);
+    leadEl.append(k);
+  }
+  function paintLead() {
+    const flats = prefersFlats(state.tonic, state.minor);
+    leadKeys.forEach((k, i) => {
+      const out = inst.leadTarget(LEAD_LOW + i);
+      k.firstChild.textContent = noteName(out, flats);
+      k.classList.toggle('moved', out !== LEAD_LOW + i);
+    });
+  }
+  {
+    const pointers = new Map(); // pointer -> note
+    const noteAt = (e) => {
+      let last = 0;
+      for (let i = 0; i < leadKeys.length; i++) {
+        const r = leadKeys[i].getBoundingClientRect();
+        if (!r.width) continue;
+        if (e.clientX < r.right) return LEAD_LOW + i;
+        last = i;
+      }
+      return LEAD_LOW + last;
+    };
+    const vel = (e) => {
+      const r = leadEl.getBoundingClientRect();
+      return 0.5 + 0.45 * Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    };
+    leadEl.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      leadEl.setPointerCapture(e.pointerId);
+      const note = noteAt(e);
+      pointers.set(e.pointerId, note);
+      inst.leadOn(note, vel(e));
+    });
+    leadEl.addEventListener('pointermove', (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      const note = noteAt(e);
+      const old = pointers.get(e.pointerId);
+      if (note === old) return;
+      inst.leadOff(old);
+      pointers.set(e.pointerId, note);
+      inst.leadOn(note, vel(e));
+    });
+    const stop = (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      inst.leadOff(pointers.get(e.pointerId));
+      pointers.delete(e.pointerId);
+    };
+    leadEl.addEventListener('pointerup', stop);
+    leadEl.addEventListener('pointercancel', stop);
+  }
+  inst.on('lead', (note, on) => leadKeys[note - LEAD_LOW]?.classList.toggle('held', on));
+  onParam('lead.snap', paintLead);
+
+  segmented($('plate'), 'plate', [['strum', 'Strum'], ['lead', 'Lead']]);
+  onParam('plate', (v) => {
+    const lead = v === 'lead';
+    plate.hidden = lead;
+    leadEl.hidden = !lead;
+    $('h-strum').textContent = lead ? 'Lead' : 'Strum';
+    $('plateHint').textContent = lead
+      ? 'Play a melody over the chord. Each key shows the note it will sound.'
+      : 'Drag across the strings to play the chord one note at a time.';
+    inst.releaseLead();
+  });
+
   function paintStrings() {
     const notes = inst.strumNotes();
     const flats = prefersFlats(state.tonic, state.minor);
@@ -348,6 +422,7 @@ export function buildUI(inst, midi, { wake }) {
     bass: 'Follows the chord with its root.',
     arp: 'Unfolds the chord in time.',
     pad: 'Sustains the chord underneath.',
+    lead: 'Plays a melody over the chord.',
   };
   for (const m of MODULES) {
     const power = el('button', { type: 'button', class: 'power', 'data-learn': `${m}.on` }, el('span', { class: 'power-dot' }), title(m));
@@ -377,6 +452,17 @@ export function buildUI(inst, midi, { wake }) {
       onParam('bass.mode', (v) => { for (const p of [pattern, waltz]) p.classList.toggle('dim', v !== 'auto'); });
       onParam('time', (v) => { pattern.hidden = v === '3/4'; waltz.hidden = v !== '3/4'; });
       body.append(mode, pattern, waltz);
+    }
+    if (m === 'lead') {
+      const snap = el('div', { class: 'seg', 'data-learn': 'lead.snap', role: 'group', 'aria-label': 'Lead notes' });
+      segmented(snap, 'lead.snap', [['free', 'Free'], ['scale', 'Scale'], ['chord', 'Chord']]);
+      const note = el('p', { class: 'module-blurb' });
+      onParam('lead.snap', (v) => {
+        note.textContent = v === 'free' ? 'Every key plays its own note.'
+          : v === 'scale' ? 'Keys move to the nearest note of the scale that fits the chord.'
+            : 'Keys move to the nearest note of the chord.';
+      });
+      body.append(snap, note);
     }
     if (m === 'arp') {
       body.append(

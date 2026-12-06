@@ -2,7 +2,7 @@
 
 A harmony instrument that runs in the browser. Pick a home key, and each of the
 twelve keys plays a whole chord that belongs to it. A dial adds sevenths,
-ninths, elevenths and thirteenths. Four sound modules (Keys, Bass, Arp, Pad)
+ninths, elevenths and thirteenths. Five sound modules (Keys, Bass, Arp, Pad, Lead)
 follow whatever chord you play, and a strum plate lets you pick through its
 notes one at a time.
 
@@ -161,6 +161,20 @@ dominant, borrowed, chromatic.
 | Bass | Root of the chord. Linked follows the chord, Pads plays only from the two bass pads (root and alternate), Auto plays a pattern in time. | 2 |
 | Arp | Steps through the chord in time: up, down, up and down, random, pulse (the whole chord on every step), or oom-pah (the same, but silent on beat one). | 3 |
 | Pad | Sustains the chord. Notes shared between two chords keep ringing. | 4 |
+| Lead | A melody keyboard over the chords, with wrong notes pulled into line. | 5 |
+
+**Lead.** Switch the plate from Strum to Lead and it becomes a two-octave
+keyboard. Notes sound for as long as you hold them, and each key shows the
+note it will play over the current chord. The Lead module chooses how much
+help you get:
+
+- *Free*: every key plays its own note.
+- *Scale*: keys move to the nearest note of the scale that fits the chord.
+  A chord from the home key uses the home scale; a chord from outside it
+  brings its own (over E7 in C major the G key plays G♯).
+- *Chord*: keys move to the nearest chord tone.
+
+The looper records lead notes along with the chords.
 
 Effects: filter, drive, tape wobble, delay, reverb, and a beat repeat you hold.
 
@@ -184,7 +198,7 @@ works. Out of the box:
 | On the controller | Does |
 |---|---|
 | Twelve keys from C3 | Chord keys |
-| The octave above | Strum strings |
+| The octave above | Strum strings. With the plate set to Lead, every key above the chord keys plays melody instead |
 | The octave below | Sets the home key |
 | Mod wheel | Extensions dial |
 | Pitch bend | Bends everything |
@@ -205,7 +219,8 @@ the layout needs. A 37-key one adds the home-key octave below.
 
 - **Arturia MiniLab 37** is the best fit: its keys run C2 to C5, which is
   exactly the default layout (home key, chords, strum), and it has the same
-  knobs, faders and pads as the MiniLab 3.
+  knobs, faders and pads as the MiniLab 3. For two octaves of lead, set
+  *Chord keys start at* to C2 and choose the home key on screen.
 
 - **Arturia MiniLab 3** is the 25-key version: 25 keys, 8 knobs, 4 faders, 8 pads
   and touch strips for bend and modulation. A fader for voicing and a strip
@@ -225,7 +240,7 @@ the layout needs. A 37-key one adds the home-key octave below.
 | Shift | Second chord |
 | 7 8 9 0 - (held) | Major, minor, dominant, sus or dim chord on any key |
 | Space | Hold on or off |
-| Z X C V B N M , . / | Strum strings 1 to 10 |
+| Z X C V B N M , . / | Strum strings 1 to 10, or ten lead notes from C4 when the plate is set to Lead |
 | K, L | Bass root, bass alternate |
 | [ and ] | Home key down, up |
 | Q, R | Major/minor, Static/Real |
