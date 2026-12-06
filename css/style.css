@@ -174,14 +174,8 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; height: 
 
 .stage { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(190px, 0.6fr) minmax(250px, 0.95fr); gap: var(--gap); }
 
-.types { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 12px; }
-.types-label { font: 500 11px var(--mono); color: var(--muted); white-space: nowrap; }
-.types .seg { flex: 1 1 260px; min-width: 0; }
-.types .seg button { flex: 1 1 auto; white-space: nowrap; }
-@media (max-width: 560px) {
-  .types .seg button { padding-inline: 4px; }
-  .types .seg kbd { display: none; }
-}
+.types .seg button { flex: 1 1 auto; white-space: nowrap; padding-inline: 4px; }
+.types .seg kbd { display: none; }
 .ckeys { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 8px; }
 .ckey {
   position: relative; min-width: 0; height: 118px; padding: 8px 6px 14px;

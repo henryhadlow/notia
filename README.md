@@ -127,7 +127,7 @@ plain dominants become the 11 chord, which the table writes 7sus2/4.
 | Suspended 4th | 5 | sus4 | 7sus4 | 7sus2/4 | 7sus2/4 | 13sus4 |
 | Suspended 2nd | 5 | sus2 | sus2/4 | 7sus2 | 7sus2/4 | 13sus4 |
 
-**Chord type.** The row above the chord keys. *In key* is the normal behaviour
+**Chord type.** In the Home key panel. *In key* is the normal behaviour
 described above. Choose Major, Minor, Dominant, Sus or Dim and every key plays
 that kind of chord on its own note, whether or not it belongs to the home key,
 so any chord can be reached without moving the home key. Click a type to keep
