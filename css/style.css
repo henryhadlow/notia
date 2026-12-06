@@ -154,6 +154,7 @@ main { display: grid; gap: var(--gap); }
 .ctl-label { font: 500 11px var(--mono); color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
 .ctl-label output { color: var(--ink); font-variant-numeric: tabular-nums; }
 .ctl.dim { opacity: 0.45; }
+.ctl[hidden] { display: none; }
 select {
   width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); font-size: 13px;
 }

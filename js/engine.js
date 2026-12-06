@@ -8,7 +8,8 @@ export const MODULES = ['keys', 'bass', 'arp', 'pad'];
 
 export const RATES = { '1/4': 1, '1/8': 0.5, '1/8T': 1 / 3, '1/16': 0.25, '1/16T': 1 / 6, '1/32': 0.125 };
 
-// Sixteen steps to the bar. R root, A alternate note, O root an octave up.
+// Four steps to the beat. R root, A alternate note, O root an octave up.
+// In four-time (sixteen steps to the bar):
 export const BASS_PATTERNS = {
   pulse: 'R-R-R-R-R-R-R-R-',
   halves: 'R-------A-------',
@@ -18,7 +19,21 @@ export const BASS_PATTERNS = {
   walk: 'R---O---A---O-A-',
 };
 
-export const ARP_PATTERNS = ['up', 'down', 'updown', 'random', 'pulse'];
+// In three-time (twelve steps to the bar):
+export const WALTZ_PATTERNS = {
+  waltz: 'R---A---A---',
+  downbeat: 'R-----------',
+  lilt: 'R-------A---',
+  dotted: 'R-----A-----',
+  walk: 'R---A---O---',
+  pulse: 'R-R-R-R-R-R-',
+};
+
+export const TIMES = { '4/4': 4, '3/4': 3 }; // beats to the bar
+
+// pulse plays the whole chord on every step; pah does the same but leaves
+// the first beat of the bar to the bass (oom-pah-pah).
+export const ARP_PATTERNS = ['up', 'down', 'updown', 'random', 'pulse', 'pah'];
 
 export const SOUND_NAMES = {
   keys: ['tines', 'felt', 'pluck', 'organ'],
@@ -44,6 +59,7 @@ export const PARAMS = {
   'voicing': int(48, 72, 'Voicing'),
   'spread': pick(['close', 'open', 'wide', 'rootless'], 'Spread'),
   'tempo': int(50, 180, 'Tempo'),
+  'time': pick(Object.keys(TIMES), 'Time'),
   'swing': float(0, 0.6, 'Swing'),
   'fx.filter': float(0, 1, 'Filter'),
   'fx.drive': float(0, 1, 'Drive'),
@@ -53,6 +69,7 @@ export const PARAMS = {
   'fx.volume': float(0, 1, 'Volume'),
   'bass.mode': pick(['linked', 'pads', 'auto'], 'Bass mode'),
   'bass.pattern': pick(Object.keys(BASS_PATTERNS), 'Bass pattern'),
+  'bass.waltz': pick(Object.keys(WALTZ_PATTERNS), 'Bass pattern in three'),
   'arp.pattern': pick(ARP_PATTERNS, 'Arp pattern'),
   'arp.rate': pick(Object.keys(RATES), 'Arp rate'),
   'arp.range': int(1, 3, 'Arp range'),
@@ -70,9 +87,9 @@ for (const m of MODULES) {
 export function defaultState() {
   return {
     tonic: 0, minor: false, layout: 'static', ext: 2, quality: 'key', altLock: false, hold: false,
-    voicing: 60, spread: 'open', tempo: 96, swing: 0,
+    voicing: 60, spread: 'open', tempo: 96, time: '4/4', swing: 0,
     keys: { on: true, vol: 0.8, tone: 0.5, octave: 0, sound: 'tines' },
-    bass: { on: true, vol: 0.75, tone: 0.5, octave: 0, sound: 'round', mode: 'linked', pattern: 'pulse' },
+    bass: { on: true, vol: 0.75, tone: 0.5, octave: 0, sound: 'round', mode: 'linked', pattern: 'pulse', waltz: 'waltz' },
     arp: { on: false, vol: 0.55, tone: 0.5, octave: 1, sound: 'pluck', pattern: 'up', rate: '1/16', range: 2, gate: 0.6 },
     pad: { on: true, vol: 0.5, tone: 0.5, octave: 0, sound: 'warm' },
     fx: { filter: 0.5, drive: 0.05, tape: 0.2, delay: 0.15, reverb: 0.35, volume: 0.8 },
@@ -107,7 +124,7 @@ export class Instrument {
     this.taps = [];
 
     this.loop = {
-      slots: [0, 1, 2].map(() => ({ events: [], length: 0 })),
+      slots: [0, 1, 2].map(() => ({ events: [], length: 0, bar: 4 })),
       slot: 0,
       mode: 'stop', // stop | armed | rec | play | dub
       origin: 0, // beat where the loop's first pass began
@@ -205,6 +222,10 @@ export class Instrument {
 
   spb() {
     return 60 / this.state.tempo;
+  }
+
+  beatsPerBar() {
+    return TIMES[this.state.time];
   }
 
   beatAt(time) {
@@ -463,7 +484,11 @@ export class Instrument {
     if (!base.length) return;
     const vel = this.active.vel;
     const dur = Math.max(0.03, stepDur * a.gate);
-    if (a.pattern === 'pulse') {
+    if (a.pattern === 'pah') {
+      const inBar = mod(this.arpStep * RATES[a.rate], this.beatsPerBar());
+      if (inBar < 1e-6 || this.beatsPerBar() - inBar < 1e-6) return;
+    }
+    if (a.pattern === 'pulse' || a.pattern === 'pah') {
       for (const n of base) this.play('arp', n, vel * 0.8, time, dur);
       this.arpIndex++;
       return;
@@ -487,12 +512,13 @@ export class Instrument {
 
   bassNoteAt(time, stepDur) {
     const b = this.state.bass;
-    const pattern = BASS_PATTERNS[b.pattern];
-    const step = mod(this.bassStep, 16);
+    const pattern = this.state.time === '3/4' ? WALTZ_PATTERNS[b.waltz] : BASS_PATTERNS[b.pattern];
+    const steps = pattern.length;
+    const step = mod(this.bassStep, steps);
     const hit = pattern[step];
     if (hit === '-') return;
     let length = 1;
-    while (length < 16 && pattern[(step + length) % 16] === '-') length++;
+    while (length < steps && pattern[(step + length) % steps] === '-') length++;
     const { root, alt } = bassNotes(this.active.chord);
     const note = (hit === 'A' ? alt : hit === 'O' ? root + 12 : root) + 12 * b.octave;
     this.play('bass', note, this.active.vel, time, length * stepDur * 0.9);
@@ -531,7 +557,7 @@ export class Instrument {
       return this.emit('loop');
     }
     if (L.mode !== 'stop') this.loopStop();
-    L.slots[i] = { events: [], length: 0 };
+    L.slots[i] = { events: [], length: 0, bar: this.beatsPerBar() };
     L.slot = i;
     L.mode = 'armed';
     this.emit('loop');
@@ -559,7 +585,8 @@ export class Instrument {
     const slot = L.slots[L.slot];
     const now = this.clock.now();
     const played = this.beatAt(now) - L.origin;
-    slot.length = Math.max(1, Math.round(played / 4)) * 4; // whole bars
+    slot.bar = this.beatsPerBar();
+    slot.length = Math.max(1, Math.round(played / slot.bar)) * slot.bar; // whole bars
     for (const e of slot.events) e.beat = mod(e.beat, slot.length);
     L.mode = 'play';
     // Closed a touch late? Start from the bar line so the downbeat still sounds.
@@ -569,7 +596,7 @@ export class Instrument {
 
   loopStop() {
     const L = this.loop;
-    if (L.mode === 'rec') L.slots[L.slot] = { events: [], length: 0 };
+    if (L.mode === 'rec') L.slots[L.slot] = { events: [], length: 0, bar: 4 };
     L.mode = 'stop';
     L.pending = null;
     for (const which of ['root', 'alt']) this.bassPad(which, false, undefined, { fromLoop: true });
@@ -580,7 +607,7 @@ export class Instrument {
   loopClear(i) {
     const L = this.loop;
     if (L.slot === i && L.mode !== 'stop') this.loopStop();
-    L.slots[i] = { events: [], length: 0 };
+    L.slots[i] = { events: [], length: 0, bar: 4 };
     this.emit('loop');
   }
 
@@ -601,7 +628,8 @@ export class Instrument {
     let end = to;
     let switchAt = null;
     if (L.pending !== null) {
-      const bar = L.origin + Math.ceil((L.cursor - L.origin) / 4 - 1e-9) * 4;
+      const size = L.slots[L.slot].bar;
+      const bar = L.origin + Math.ceil((L.cursor - L.origin) / size - 1e-9) * size;
       if (bar < to) { switchAt = bar; end = bar; }
     }
     this.playLoopSpan(L.cursor, end);

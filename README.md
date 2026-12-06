@@ -159,10 +159,17 @@ dominant, borrowed, chromatic.
 |---|---|---|
 | Keys | Plays the chord when a key goes down. The strum plate also plays through it. | 1 |
 | Bass | Root of the chord. Linked follows the chord, Pads plays only from the two bass pads (root and alternate), Auto plays a pattern in time. | 2 |
-| Arp | Steps through the chord in time: up, down, up and down, random, or pulse. | 3 |
+| Arp | Steps through the chord in time: up, down, up and down, random, pulse (the whole chord on every step), or oom-pah (the same, but silent on beat one). | 3 |
 | Pad | Sustains the chord. Notes shared between two chords keep ringing. | 4 |
 
 Effects: filter, drive, tape wobble, delay, reverb, and a beat repeat you hold.
+
+**Time.** 4/4 or 3/4, next to the tempo. In 3/4 the Auto bass offers waltz
+patterns (root-fifth-fifth, downbeat only, a lilt with the fifth on three, a
+dotted jazz waltz, a walk and a pulse) and the looper counts bars of three.
+For an oom-pah-pah, set Bass to Auto with *Downbeat only* and the Arp to
+*Oom-pah* at a rate of 1/4: the bass takes beat one and the chord answers on
+two and three.
 
 Looper: three slots. Press Record, then play; recording starts on your first
 chord and its length rounds to whole bars when you press Finish. Press Add

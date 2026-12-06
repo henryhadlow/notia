@@ -283,6 +283,7 @@ export function buildUI(inst, midi, { wake }) {
   $('swing').addEventListener('input', (e) => inst.set('swing', Number(e.target.value)));
   onParam('swing', (v) => { $('swing').value = v; });
   $('tap').addEventListener('click', () => inst.tap());
+  segmented($('time'), 'time', [['4/4', '4/4'], ['3/4', '3/4']]);
 
   // ---- strum plate and bass pads -------------------------------------------
 
@@ -369,12 +370,17 @@ export function buildUI(inst, midi, { wake }) {
       const mode = el('div', { class: 'seg', 'data-learn': 'bass.mode', role: 'group', 'aria-label': 'Bass mode' });
       segmented(mode, 'bass.mode', [['linked', 'Linked'], ['pads', 'Pads'], ['auto', 'Auto']]);
       const pattern = select('bass.pattern', 'Auto pattern');
-      onParam('bass.mode', (v) => pattern.classList.toggle('dim', v !== 'auto'));
-      body.append(mode, pattern);
+      const waltz = select('bass.waltz', 'Auto pattern', {
+        waltz: 'Waltz (root, fifth, fifth)', downbeat: 'Downbeat only', lilt: 'Lilt (fifth on three)',
+        dotted: 'Jazz waltz (dotted)', walk: 'Walk (root, fifth, octave)', pulse: 'Pulse',
+      });
+      onParam('bass.mode', (v) => { for (const p of [pattern, waltz]) p.classList.toggle('dim', v !== 'auto'); });
+      onParam('time', (v) => { pattern.hidden = v === '3/4'; waltz.hidden = v !== '3/4'; });
+      body.append(mode, pattern, waltz);
     }
     if (m === 'arp') {
       body.append(
-        select('arp.pattern', 'Pattern', { updown: 'Up and down', pulse: 'Pulse (whole chord)' }),
+        select('arp.pattern', 'Pattern', { updown: 'Up and down', pulse: 'Pulse (whole chord)', pah: 'Oom-pah (chord after beat one)' }),
         select('arp.rate', 'Rate', Object.fromEntries(Object.keys(RATES).map((r) => [r, r.replace('T', ' triplet')]))),
         slider('arp.range', 'Octaves', (v) => v),
         slider('arp.gate', 'Length'));
@@ -428,7 +434,7 @@ export function buildUI(inst, midi, { wake }) {
       row.play.classList.toggle('lit', mode === 'play' || mode === 'dub' || L.pending === i);
       row.play.disabled = !slot.length && mode !== 'rec';
       row.clear.disabled = !slot.length && mode === 'stop';
-      row.info.textContent = mode === 'armed' ? 'play a chord to begin' : mode === 'rec' ? 'recording' : slot.length ? `${slot.length / 4} bar${slot.length === 4 ? '' : 's'}` : 'empty';
+      row.info.textContent = mode === 'armed' ? 'play a chord to begin' : mode === 'rec' ? 'recording' : slot.length ? `${slot.length / slot.bar} bar${slot.length === slot.bar ? '' : 's'} of ${slot.bar}` : 'empty';
       if (!(mode === 'play' || mode === 'dub')) row.bar.style.width = '0%';
     });
   };

@@ -200,3 +200,53 @@ test('rootless voicing leaves the root to the bass', () => {
   assert.equal(sounding('keys').length, 4);
   assert.deepEqual(sounding('bass').map((n) => mod(n, 12)), [2]);
 });
+
+test('in three-time the auto bass plays a waltz', () => {
+  const { inst, run, ons } = rig();
+  inst.set('tempo', 120);
+  inst.set('time', '3/4');
+  inst.set('bass.mode', 'auto');
+  inst.pressKey(0);
+  run(2.9); // just short of two bars
+  assert.deepEqual(ons('bass').map((e) => e.note), [36, 43, 43, 36, 43, 43]);
+  inst.set('bass.waltz', 'downbeat');
+  run(1.5);
+  assert.equal(ons('bass').length, 7);
+});
+
+test('the oom-pah arp leaves beat one to the bass', () => {
+  const { inst, run, ons, clock } = rig();
+  inst.set('tempo', 120);
+  inst.set('time', '3/4');
+  inst.set('arp.on', true);
+  inst.set('arp.pattern', 'pah');
+  inst.set('arp.rate', '1/4');
+  const start = clock.t;
+  inst.pressKey(0);
+  run(2.9);
+  const beats = [...new Set(ons('arp').map((e) => Math.round((e.time - start) / 0.5)))];
+  assert.deepEqual(beats, [1, 2, 4, 5]);
+  assert.equal(ons('arp').length, 4 * inst.voicing.length);
+});
+
+test('the looper counts bars of three in three-time', () => {
+  const { inst, run, log } = rig();
+  inst.set('tempo', 120);
+  inst.set('time', '3/4');
+  inst.set('pad.on', false);
+  inst.set('keys.on', false);
+  inst.loopRec(0);
+  inst.pressKey(0);
+  run(1.4);
+  inst.releaseKey(0);
+  inst.pressKey(5);
+  run(1.4);
+  inst.releaseKey(5);
+  run(0.1);
+  inst.loopRec(0);
+  assert.equal(inst.loop.slots[0].length, 6);
+  assert.equal(inst.loop.slots[0].bar, 3);
+  log.length = 0;
+  run(5.8);
+  assert.deepEqual(log.filter((e) => e.on && e.module === 'bass').map((e) => e.note), [36, 29, 36, 29]);
+});
