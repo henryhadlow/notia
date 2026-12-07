@@ -8,12 +8,14 @@ const C = { tonic: 0, minor: false, layout: 'static' };
 const sym = (settings, key, opts) => chordFor(settings, key, opts).symbol;
 const LEVELS = EXT_LABELS.length;
 
-function reachable(minor) {
+function reachable(minor, qualities = ['key']) {
   const reached = new Set();
-  for (let key = 0; key < 12; key++) {
-    for (const alt of [false, true]) {
-      for (let level = 0; level < LEVELS; level++) {
-        reached.add(chordFor({ tonic: 0, minor, layout: 'static' }, key, { level, alt }).type);
+  for (const quality of qualities) {
+    for (let key = 0; key < 12; key++) {
+      for (const alt of [false, true]) {
+        for (let level = 0; level < LEVELS; level++) {
+          reached.add(chordFor({ tonic: 0, minor, layout: 'static' }, key, { level, alt, quality }).type);
+        }
       }
     }
   }
@@ -41,7 +43,8 @@ test('every chord in the Nopia table can be played in a major key, and in a mino
 });
 
 test('every chord type defined is used somewhere', () => {
-  const used = new Set([...reachable(false), ...reachable(true)]);
+  const all = ['key', ...Object.keys(QUALITIES)];
+  const used = new Set([...reachable(false, all), ...reachable(true, all)]);
   assert.deepEqual(Object.keys(CHORD_TYPES).filter((t) => !used.has(t)), []);
 });
 
@@ -173,6 +176,9 @@ test('a chord type makes any key play that chord on its own note', () => {
   assert.equal(q(3, 'min', 3).roman, '♭iii');
   assert.equal(q(6, 'min', 2).symbol, 'F♯m7');
   assert.equal(q(5, 'dom', 3, true).symbol, 'F7♭9');
+  assert.equal(q(3, 'maj', 2, true).symbol, 'E♭6'); // Shift turns the Major type into sixth chords
+  assert.equal(q(3, 'maj', 2, true).roman, '♭III6');
+  assert.deepEqual(q(0, 'maj', 3, true).noteNames, ['C', 'E', 'G', 'A', 'D']);
   assert.equal(q(7, 'sus', 2).symbol, 'G7sus4');
   assert.equal(q(11, 'dim', 2, true).symbol, 'B°7');
   // The key pressed is the root, so the alternate bass note is the fifth.

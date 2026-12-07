@@ -96,9 +96,10 @@ in Nopia's original video, on all twelve roots:
 - dominant: 7, 9, 13, 7♭9, 7♯9, 7♭9♭13, 7♯9♭13, 9♯11
 - suspended: sus2, sus4, sus2/4, 7sus2, 7sus4, 7sus2/4
 
-It adds eleven of its own so the dial can go further in both directions: bare
+It adds fourteen of its own so the dial can go further in both directions: bare
 fifths, diminished triads and sevenths, three richer half-diminished chords,
-and full thirteenths (m13, maj13♯11, 13♯11, 13sus4).
+full thirteenths (m13, maj13♯11, 13♯11, 13sus4), and the major sixth chords
+(6, 6/9, 6/9♯11), which are reached with the Major chord type and Shift.
 
 The Nopia table says which chords exist, not which key and dial position
 produce each one. The mapping here is this project's own. Every one of the 31
@@ -137,7 +138,7 @@ and Shift gives each type a second form:
 
 | Type | Dial 7, 9, 11, 13 | With Shift |
 |---|---|---|
-| Major | maj7, maj9, maj9♯11, maj13 | maj7, maj7♯11, maj9♯11, maj13♯11 |
+| Major | maj7, maj9, maj9♯11, maj13 | 6, 6/9, 6/9♯11, maj13 |
 | Minor | m7, m9, m11, m13 | m6, m6/9, m6/11, m6maj7 |
 | Dominant | 7, 9, 7sus2/4, 13 | 7, 7♭9, 7♯9, 7♭9♭13 |
 | Sus | 7sus4, 7sus2/4, 7sus2/4, 13sus4 | sus2/4, 7sus2, 7sus2/4, 13sus4 |
