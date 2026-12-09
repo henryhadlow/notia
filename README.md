@@ -151,8 +151,16 @@ the notes are. Rootless is a close voicing that leaves the root to the bass
 in any chord of four notes or more, as a jazz pianist's left hand does: Dm9
 becomes F A C E. Keep the Bass module on, or the chords lose their anchor.
 
-The key colours show harmonic function: tonic, subdominant, dominant, secondary
-dominant, borrowed, chromatic.
+**Colours** show each chord's job, and the legend under the keys shows how they
+flow: home (tonic, blue) moves away (subdominant, yellow), which builds
+tension (dominant, red), which goes home. Orange keys are signposts
+(secondary dominants) that lead to the key on their right; purple chords are
+borrowed from the parallel key; teal ones sit outside it.
+
+After each chord, a **next** mark appears on the keys it usually moves to,
+and the readout names them. The marks follow that colour flow, plus the
+cycle of fifths (any chord in the key can fall a fifth). They are the common
+moves, not the only ones.
 
 ## Modules
 

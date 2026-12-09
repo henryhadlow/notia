@@ -3,7 +3,8 @@
 
 import { PARAMS, MODULES, RATES } from './engine.js';
 import {
-  TONIC_NAMES, DEGREE_NAMES, EXT_LABELS, EXT_NAMES, QUALITIES, bassNotes, chordFor, midiNoteName, noteName, prefersFlats,
+  TONIC_NAMES, DEGREE_NAMES, EXT_LABELS, EXT_NAMES, QUALITIES, bassNotes, chordFor, midiNoteName, nextDegrees, noteName,
+  prefersFlats,
 } from './harmony.js';
 import { PROFILES, MODULE_CHANNELS, targetLabel } from './midi.js';
 
@@ -146,6 +147,7 @@ export function buildUI(inst, midi, { wake }) {
       b.setAttribute('aria-label', `${chord.symbol}, ${chord.roman}, ${chord.fnName}`);
     });
     const home = `${TONIC_NAMES[state.tonic]} ${state.minor ? 'minor' : 'major'}`;
+    paintNext();
     const q = QUALITIES[inst.quality];
     $('builderHint').textContent = q
       ? `Every key plays a ${q.label.toLowerCase()} chord on its own note, whether or not it belongs to ${home}.`
@@ -176,6 +178,19 @@ export function buildUI(inst, midi, { wake }) {
 
   inst.on('keys', (held) => keyEls.forEach((b, k) => b.classList.toggle('held', held.includes(k))));
 
+  // The keys the last chord usually moves to. Only shown while the keys are
+  // showing their ordinary in-key chords, since that is what the marks refer to.
+  const nextKeys = () => {
+    const chord = inst.active?.chord ?? inst.last;
+    if (!chord || inst.alt || inst.quality !== 'key') return [];
+    return nextDegrees(chord, state).map((d) => (state.layout === 'real' ? (state.tonic + d) % 12 : d));
+  };
+  const paintNext = () => {
+    const next = nextKeys();
+    keyEls.forEach((b, k) => b.classList.toggle('next', next.includes(k)));
+    return next;
+  };
+
   // ---- readout ------------------------------------------------------------
 
   const paintReadout = () => {
@@ -185,7 +200,11 @@ export function buildUI(inst, midi, { wake }) {
     $('readout').classList.toggle('idle', !live);
     paintSymbol($('chordName'), chord.symbol);
     $('chordRoman').textContent = chord.roman;
-    $('chordFn').textContent = chord.fnName + (chord.to ? `, leads to ${chord.to}` : '') + (chord.alias ? `, same notes as ${chord.alias}` : '');
+    const next = paintNext().map((k) => chordFor(state, k, { level: state.ext }).symbol);
+    const after = !next.length ? (chord.to ? `, leads to ${chord.to}` : '')
+      : chord.to ? `, leads to ${next[0]}`
+        : `, often followed by ${next.slice(0, -1).join(', ')}${next.length > 1 ? ' or ' : ''}${next[next.length - 1]}`;
+    $('chordFn').textContent = chord.fnName + after + (chord.alias ? `, same notes as ${chord.alias}` : '');
     $('chordNotes').textContent = chord.noteNames.join(' ');
     const flats = prefersFlats(state.tonic, state.minor);
     const bass = bassNotes(chord);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CHORD_TYPES, NOPIA_TABLE, LADDERS, EXT_LABELS, QUALITIES, chordFor, scaleFor, snapNote, degreeTable, voiceChord, strumNotes, bassNotes, mod,
+  CHORD_TYPES, NOPIA_TABLE, LADDERS, EXT_LABELS, QUALITIES, chordFor, nextDegrees, scaleFor, snapNote, degreeTable, voiceChord, strumNotes, bassNotes, mod,
 } from '../js/harmony.js';
 
 const C = { tonic: 0, minor: false, layout: 'static' };
@@ -259,4 +259,26 @@ test('lead notes snap to the nearest note that fits', () => {
   assert.equal(snapNote(62, cmaj7, C, 'scale'), 62);
   assert.equal(snapNote(62, cmaj7, C, 'chord'), 60);
   assert.equal(snapNote(65, null, C, 'chord'), 64); // no chord yet: the home triad
+});
+
+test('each chord points at the chords it usually moves to', () => {
+  const next = (settings, key, opts) => nextDegrees(chordFor(settings, key, { level: 2, ...opts }), settings);
+  assert.deepEqual(next(C, 0), [2, 5]); // home moves away: ii or IV
+  assert.deepEqual(next(C, 2), [7, 11]); // away builds tension: V or vii
+  assert.deepEqual(next(C, 5), [7, 11]);
+  assert.deepEqual(next(C, 7), [0]); // tension goes home
+  assert.deepEqual(next(C, 4), [2, 5, 9]); // iii can also fall a fifth to vi
+  assert.deepEqual(next(C, 9), [2, 5]);
+  assert.deepEqual(next(C, 8), [9]); // E7 is a signpost to vi, the key on its right
+  assert.deepEqual(next(C, 1), [2]);
+  assert.deepEqual(next(C, 1, { alt: true }), [0]); // the tritone substitute goes home
+  const Cm = { tonic: 0, minor: true, layout: 'static' };
+  assert.deepEqual(next(Cm, 0), [2, 5, 8]);
+  assert.deepEqual(next(Cm, 5), [7, 10]);
+  assert.deepEqual(next(Cm, 10), [3]);
+  assert.deepEqual(next(Cm, 7), [0]);
+  assert.deepEqual(nextDegrees(null, C), []);
+  // The marks are relative to the home note, so they move with it.
+  const G = { tonic: 7, minor: false, layout: 'real' };
+  assert.deepEqual(next(G, 2), [0]); // D7 in G goes home
 });

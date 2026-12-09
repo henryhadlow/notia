@@ -305,10 +305,36 @@ export function strumNotes(chord, { centre = 60, count = 12 } = {}) {
   return ladder.slice(0, count);
 }
 
-// ---- lead: which notes fit over a chord ----------------------------------
-
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 const MINOR_SCALE = [0, 2, 3, 5, 7, 8, 10];
+
+// ---- where a chord usually goes next --------------------------------------
+
+const TO_DEGREE = { 'I': 0, 'i': 0, 'ii': 2, 'iii': 4, 'IV': 5, 'iv': 5, 'V': 7, 'vi': 9, '♭III': 3, '♭VI': 8 };
+
+// The usual next steps after a chord, as chromatic degrees above the home note.
+// Home chords move away (tonic to subdominant), away chords build tension
+// (subdominant to dominant), tension goes home, and any chord in the key can
+// also fall a fifth. A chord that points somewhere (V/ii) goes only there.
+export function nextDegrees(chord, { tonic, minor }) {
+  if (!chord) return [];
+  if (chord.to) return [TO_DEGREE[chord.to]];
+  const table = degreeTable(minor);
+  const scale = minor ? MINOR_SCALE : MAJOR_SCALE;
+  const inKey = (d) => scale.includes(d) && table[d][0].r === d;
+  const withFn = (fn) => scale.filter((d) => inKey(d) && table[d][0].fn === fn);
+  const out = [];
+  if (chord.fn === 'T') out.push(...withFn('S'));
+  else if (chord.fn === 'S') out.push(...withFn('D'));
+  else if (chord.fn === 'D') out.push(0);
+  else if (chord.fn === 'B') out.push(0, 7);
+  const own = mod(chord.root - tonic, 12);
+  const fifthBelow = mod(own + 5, 12);
+  if ('TSD'.includes(chord.fn) && inKey(fifthBelow)) out.push(fifthBelow);
+  return [...new Set(out)].filter((d) => d !== own).sort((a, b) => a - b);
+}
+
+// ---- lead: which notes fit over a chord ----------------------------------
 
 // The scale a chord implies when it steps outside the home key, counted from
 // the chord's root.
