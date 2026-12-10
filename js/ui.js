@@ -3,7 +3,7 @@
 
 import { PARAMS, MODULES, RATES } from './engine.js';
 import {
-  TONIC_NAMES, DEGREE_NAMES, EXT_LABELS, EXT_NAMES, QUALITIES, bassNotes, chordFor, midiNoteName, nextDegrees, noteName,
+  TONIC_NAMES, DEGREE_NAMES, EXT_LABELS, EXT_NAMES, QUALITIES, bassNotes, chordFor, cycleDegrees, midiNoteName, nextDegrees, noteName,
   prefersFlats,
 } from './harmony.js';
 import { PROFILES, MODULE_CHANNELS, targetLabel } from './midi.js';
@@ -136,11 +136,31 @@ export function buildUI(inst, midi, { wake }) {
     ckeys.append(b);
   }
 
+  // The legend spells the rainbow out in the chords of the current home key.
+  const chip = (chord, note) => {
+    const c = el('span', { class: 'chip', 'data-step': chord.step ?? 'x' });
+    paintSymbol(c, chord.symbol);
+    if (note) c.append(el('small', { text: note }));
+    return c;
+  };
+  const arrow = () => el('span', { class: 'arrow', 'aria-hidden': 'true', text: '→' });
+  const paintLegend = () => {
+    const keyOf = (d) => (state.layout === 'real' ? (state.tonic + d) % 12 : d);
+    const chords = cycleDegrees(state.minor).map((d) => chordFor(state, keyOf(d), { level: 1 }));
+    $('legendFlow').replaceChildren(...chords.flatMap((c, i) => [...(i ? [arrow()] : []), chip(c, c.step === 0 ? 'home' : '')]));
+    // A visitor: the dominant of the second chord (major) or of the fifth (minor).
+    const visitor = chordFor(state, keyOf(state.minor ? 6 : 1), { level: 2 });
+    const target = chords.find((c) => c.step === (visitor.step + 6) % 7);
+    $('legendVisitor').replaceChildren(
+      'Chords that visit from outside the key take the colour just before the chord they lead to: ',
+      el('span', { class: 'pair' }, chip(visitor), ' ', arrow(), ' ', chip(target)), '.');
+  };
+
   const paintKeys = () => {
     const flats = prefersFlats(state.tonic, state.minor);
     keyEls.forEach((b, k) => {
       const chord = chordFor(state, k, { level: state.ext, alt: inst.alt, quality: inst.quality });
-      b.dataset.fn = chord.fn;
+      b.dataset.step = chord.step ?? 'x';
       b.children[0].textContent = state.layout === 'real' ? noteName(k, flats) : DEGREE_NAMES[k];
       paintSymbol(b.children[1], chord.symbol);
       b.children[2].textContent = chord.roman;
@@ -148,6 +168,7 @@ export function buildUI(inst, midi, { wake }) {
     });
     const home = `${TONIC_NAMES[state.tonic]} ${state.minor ? 'minor' : 'major'}`;
     paintNext();
+    paintLegend();
     const q = QUALITIES[inst.quality];
     $('builderHint').textContent = q
       ? `Every key plays a ${q.label.toLowerCase()} chord on its own note, whether or not it belongs to ${home}.`
@@ -196,7 +217,7 @@ export function buildUI(inst, midi, { wake }) {
   const paintReadout = () => {
     const live = inst.active?.chord;
     const chord = live ?? inst.last ?? chordFor(state, 0, { level: state.ext });
-    $('readout').dataset.fn = chord.fn;
+    $('readout').dataset.step = chord.step ?? 'x';
     $('readout').classList.toggle('idle', !live);
     paintSymbol($('chordName'), chord.symbol);
     $('chordRoman').textContent = chord.roman;

@@ -151,16 +151,20 @@ the notes are. Rootless is a close voicing that leaves the root to the bass
 in any chord of four notes or more, as a jazz pianist's left hand does: Dm9
 becomes F A C E. Keep the Bass module on, or the chords lose their anchor.
 
-**Colours** show each chord's job, and the legend under the keys shows how they
-flow: home (tonic, blue) moves away (subdominant, yellow), which builds
-tension (dominant, red), which goes home. Orange keys are signposts
-(secondary dominants) that lead to the key on their right; purple chords are
-borrowed from the parallel key; teal ones sit outside it.
+**Colours** are a rainbow that runs towards home. Each chord leads to the
+next colour along: red, orange, yellow, green, cyan, then blue, which is
+home. Violet is one step past home, and from there the rainbow starts again.
+In C major that reads B° → Em → Am → Dm → G → C → F, which is the cycle of
+fifths through the key. Chords that visit from outside the key take the
+colour just before the chord they lead to (A7 is yellow because it leads to
+green Dm; D♭7 is cyan because it leads home). Grey chords come from outside
+the key and have no set direction. The fold-out under the keys spells this
+out in the chords of the current key.
 
 After each chord, a **next** mark appears on the keys it usually moves to,
-and the readout names them. The marks follow that colour flow, plus the
-cycle of fifths (any chord in the key can fall a fifth). They are the common
-moves, not the only ones.
+and the readout names them. The marks show the next colour plus the other
+common moves (home to away, away to tension, tension to home). They are the
+common moves, not the only ones.
 
 ## Modules
 

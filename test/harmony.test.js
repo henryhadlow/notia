@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CHORD_TYPES, NOPIA_TABLE, LADDERS, EXT_LABELS, QUALITIES, chordFor, nextDegrees, scaleFor, snapNote, degreeTable, voiceChord, strumNotes, bassNotes, mod,
+  CHORD_TYPES, NOPIA_TABLE, LADDERS, EXT_LABELS, QUALITIES, chordFor, nextDegrees, cycleDegrees, scaleFor, snapNote, degreeTable, voiceChord, strumNotes, bassNotes, mod,
 } from '../js/harmony.js';
 
 const C = { tonic: 0, minor: false, layout: 'static' };
@@ -281,4 +281,30 @@ test('each chord points at the chords it usually moves to', () => {
   // The marks are relative to the home note, so they move with it.
   const G = { tonic: 7, minor: false, layout: 'real' };
   assert.deepEqual(next(G, 2), [0]); // D7 in G goes home
+});
+
+test('steps from home follow the cycle of fifths', () => {
+  const major = { tonic: 0, minor: false, layout: 'static' };
+  const step = (key, opts) => chordFor(major, key, { level: 2, ...opts }).step;
+  // B, E, A, D, G, C, F
+  assert.deepEqual([11, 4, 9, 2, 7, 0, 5].map((k) => step(k)), [5, 4, 3, 2, 1, 0, 6]);
+  assert.deepEqual(cycleDegrees(false), [11, 4, 9, 2, 7, 0, 5]);
+  assert.deepEqual(cycleDegrees(true), [10, 3, 8, 2, 7, 0, 5]);
+
+  // A chord with a target sits one step before it.
+  assert.equal(step(1), 3);                 // A7 to Dm, same as Am
+  assert.equal(step(0, { alt: true }), 0);  // C7 to F wraps round to home's step
+  assert.equal(step(1, { alt: true }), 1);  // D♭7 to C, same as G7
+  assert.equal(step(6, { alt: true }), 2);  // F♯°7 to G, same as Dm
+  // C/E counts as C; chords off the scale with no target have no step.
+  assert.equal(step(4, { alt: true }), 0);
+  assert.equal(step(10), null);
+  assert.equal(step(3, { quality: 'dom' }), null);
+
+  const minor = { tonic: 0, minor: true, layout: 'static' };
+  const mstep = (key, opts) => chordFor(minor, key, { level: 2, ...opts }).step;
+  // B♭, E♭, A♭, D, G, C, F
+  assert.deepEqual([10, 3, 8, 2, 7, 0, 5].map((k) => mstep(k)), [5, 4, 3, 2, 1, 0, 6]);
+  assert.equal(mstep(11), 1);               // B°7 leads home like G7
+  assert.equal(mstep(1), null);             // D♭ major
 });
