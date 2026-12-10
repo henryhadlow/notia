@@ -18,7 +18,7 @@
     <p>harmony instrument</p>
   </div>
 
-  <div class="readout" id="readout" data-step="0">
+  <div class="readout" id="readout" data-fn="T">
     <div class="readout-chord" id="chordName">C</div>
     <div class="readout-meta">
       <span class="readout-roman" id="chordRoman">I</span>
@@ -60,14 +60,15 @@
       <details class="legend" id="legend">
         <summary>
           What the colours mean
-          <span class="dots" aria-hidden="true"><i data-step="5"></i><i data-step="4"></i><i data-step="3"></i><i data-step="2"></i><i data-step="1"></i><i data-step="0"></i><i data-step="6"></i></span>
+          <span class="dots" aria-hidden="true"><i data-fn="T"></i><i data-fn="S"></i><i data-fn="D"></i></span>
         </summary>
         <div class="legend-body">
           <div class="legend-flow" id="legendFlow"></div>
-          <p>Follow the rainbow. Each chord leads to the next colour along, and <b>blue is home</b>. Violet is one step past home, and from there the rainbow starts again at red.</p>
-          <p id="legendVisitor"></p>
-          <p><span class="chip" data-step="x">Grey</span> chords come from outside the key and have no set direction.</p>
-          <p><span class="chip chip-next">next</span> marks where the last chord usually goes: the next colour, plus the other common moves.</p>
+          <p>Home chords are at rest. They move away, away chords build tension, and tension goes home.</p>
+          <p><span class="chip" data-fn="A">Signpost</span> leads to the key on its right<span id="legendSignpost"></span>.</p>
+          <p><span class="chip" data-fn="B">Borrowed</span> from the parallel key: a major key borrows from its minor, and a minor from its major.</p>
+          <p><span class="chip" data-fn="X">Outside</span> the key: passing chords.</p>
+          <p><span class="chip chip-next">next</span> marks where the last chord usually goes.</p>
         </div>
       </details>
     </section>

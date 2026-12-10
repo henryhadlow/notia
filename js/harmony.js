@@ -214,35 +214,6 @@ export function degreeForKey(key, tonic, layout) {
 //   settings: { tonic 0-11, minor bool, layout 'static'|'real' }
 //   options:  { level 0-5 (dial position), alt bool (Shift),
 //               quality 'key' or a name from QUALITIES (chord-type override) }
-const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
-const MINOR_SCALE = [0, 2, 3, 5, 7, 8, 10];
-const TO_DEGREE = { 'I': 0, 'i': 0, 'ii': 2, 'iii': 4, 'IV': 5, 'iv': 5, 'V': 7, 'vi': 9, '♭III': 3, '♭VI': 8 };
-
-// How many chords away from home, falling a fifth each time. The seven roots
-// of the key line up as vii, iii, vi, ii, V, I, IV: steps 5, 4, 3, 2, 1, 0 and
-// 6, where 6 is one step past home and wraps round to 5. The page gives each
-// step a colour of the rainbow, so a chord leads to the next colour along.
-//   - A chord with a fixed target sits one step before it, whatever its root
-//     (D♭7 heading for C gets the same step as G7).
-//   - A minor chord with a sharp fifth counts as the major chord it spells.
-//   - Other chords built off the scale get null, apart from dominants,
-//     which lead home.
-const CYCLE_STEP = [0, 2, 4, 6, 1, 3, 5];
-export const CYCLE_ORDER = [5, 4, 3, 2, 1, 0, 6];
-
-function cycleStep(entry, minor) {
-  const scale = minor ? MINOR_SCALE : MAJOR_SCALE;
-  const byRoot = (r) => CYCLE_STEP[scale.indexOf(mod(r, 12))] ?? null;
-  if (entry.to) return (byRoot(TO_DEGREE[entry.to]) + 1) % 7;
-  return byRoot(entry.f === 'inv' ? entry.r + 8 : entry.r) ?? (entry.fn === 'D' ? 1 : null);
-}
-
-// The scale degree (in semitones) whose own chord sits at each step.
-export function cycleDegrees(minor) {
-  const scale = minor ? MINOR_SCALE : MAJOR_SCALE;
-  return CYCLE_ORDER.map((step) => scale[CYCLE_STEP.indexOf(step)]);
-}
-
 export function chordFor(settings, key, { level = 1, alt = false, quality = 'key' } = {}) {
   const { tonic, minor, layout } = settings;
   const degree = degreeForKey(key, tonic, layout);
@@ -281,7 +252,6 @@ export function chordFor(settings, key, { level = 1, alt = false, quality = 'key
     fn: entry.fn,
     fnName: FUNCTIONS[entry.fn],
     to: entry.to || null,
-    step: cycleStep(entry, minor),
     pcs: intervals.map((i) => mod(root + i, 12)),
     noteNames: intervals.map((i) => noteName(root + i, flats)),
     bassAltInterval: altInterval,
@@ -335,7 +305,12 @@ export function strumNotes(chord, { centre = 60, count = 12 } = {}) {
   return ladder.slice(0, count);
 }
 
+const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
+const MINOR_SCALE = [0, 2, 3, 5, 7, 8, 10];
+
 // ---- where a chord usually goes next --------------------------------------
+
+const TO_DEGREE = { 'I': 0, 'i': 0, 'ii': 2, 'iii': 4, 'IV': 5, 'iv': 5, 'V': 7, 'vi': 9, '♭III': 3, '♭VI': 8 };
 
 // The usual next steps after a chord, as chromatic degrees above the home note.
 // Home chords move away (tonic to subdominant), away chords build tension
