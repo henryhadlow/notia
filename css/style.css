@@ -206,6 +206,42 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; height: 
   padding: 1px 6px; border-radius: 999px; background: var(--ink); color: var(--panel); font: 600 9px/1.3 var(--mono);
 }
 
+.view-switch { align-self: center; }
+.view-switch button { padding: 4px 12px; }
+.stage.wide-builder { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+.stage.wide-builder .builder { grid-column: 1 / -1; }
+
+/* The chord table: a group per job, a column per chord, more notes going down. */
+.ctable { display: flex; flex-wrap: wrap; gap: 14px 20px; }
+.tgroup { flex: var(--cols) 1 calc(var(--cols) * 74px); min-width: 0; }
+.tgroup h3 {
+  font: 700 12px var(--display); padding-bottom: 4px; margin-bottom: 6px;
+  border-bottom: 3px solid var(--fn);
+}
+.tcols {
+  display: grid; grid-auto-flow: column; gap: 5px;
+  grid-template-rows: repeat(var(--rows), auto); grid-auto-columns: minmax(0, 1fr);
+}
+.thead { font: 500 11px var(--mono); color: var(--muted); text-align: center; padding: 3px 0 1px; border-radius: 6px; }
+.thead.next { background: var(--ink); color: var(--panel); font-weight: 600; }
+.thead.next::after { content: " next"; font-size: 9px; }
+.tgap { height: 30px; }
+.tcell {
+  min-width: 0; height: 38px; padding: 0 3px; border-radius: 8px;
+  border: 1px solid color-mix(in oklab, var(--fn) 55%, var(--line));
+  background: color-mix(in oklab, var(--fn) 22%, var(--panel));
+  font: 600 13px var(--display); letter-spacing: -0.02em; overflow: hidden; white-space: nowrap;
+  user-select: none; -webkit-user-select: none; touch-action: none;
+  transition: background 80ms, transform 60ms;
+}
+.tsym.long { font-size: 11px; letter-spacing: -0.04em; }
+.tcell.tlead { height: 30px; border-style: dashed; font-size: 12px; }
+.tcell.tlead .tsym::after { content: " ↓"; font-weight: 400; color: var(--muted); }
+.tcell.down, .tcell.on { background: var(--fn); color: var(--on-fn); }
+.tcell.down { transform: translateY(1px); }
+.tcell.down .tsym::after, .tcell.on .tsym::after { color: inherit; }
+.tcell:disabled { visibility: hidden; }
+
 .legend { margin-top: 12px; color: var(--muted); font-size: 12px; }
 .legend summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; padding: 4px 0; list-style: none; border-radius: 6px; }
 .legend summary::-webkit-details-marker { display: none; }
@@ -380,6 +416,10 @@ body.learning [data-learn].learn-target { outline-style: solid; outline-color: v
   .stage, .rack, .help-grid { grid-template-columns: minmax(0, 1fr); }
   .controller { grid-column: 1; }
   .ckeys { gap: 4px; }
+  /* Stacked groups need not line up, so each drops the lead-in rows it does not use. */
+  .tcols { grid-template-rows: repeat(var(--own-rows), auto); }
+  .tgap.spare { display: none; }
+  .ctable { gap: 14px 12px; }
   .lkey:nth-child(n+14) { display: none; }
   .ckey { height: 92px; padding: 6px 2px 12px; border-radius: 9px; }
   .ckey::after { left: 4px; right: 4px; }

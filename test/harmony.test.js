@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CHORD_TYPES, NOPIA_TABLE, LADDERS, EXT_LABELS, chordFor, nextDegrees, scaleFor, snapNote, degreeTable, voiceChord, strumNotes, bassNotes, mod,
+  CHORD_TYPES, NOPIA_TABLE, LADDERS, EXT_LABELS, chordFor, nextDegrees, tableLayout, scaleFor, snapNote, degreeTable, voiceChord, strumNotes, bassNotes, mod,
 } from '../js/harmony.js';
 
 const C = { tonic: 0, minor: false, layout: 'static' };
@@ -228,4 +228,28 @@ test('each chord points at the chords it usually moves to', () => {
   // The marks are relative to the home note, so they move with it.
   const G = { tonic: 7, minor: false, layout: 'real' };
   assert.deepEqual(next(G, 2), [0]); // D7 in G goes home
+});
+
+test('the table groups a key\'s chords by job and hangs lead-ins off their targets', () => {
+  const names = (minor) => Object.fromEntries(tableLayout(minor).map((g) => [g.label, g.columns.map((c) => c.roman)]));
+  assert.deepEqual(names(false), {
+    Home: ['I', 'iii', 'vi'], Away: ['ii', 'IV'], Tension: ['V', 'viiø'], Borrowed: ['♭III', 'iv', '♭VI', '♭VII'],
+  });
+  assert.deepEqual(names(true), {
+    Home: ['i', '♭III'], Away: ['♭II', 'iiø', 'iv', '♭VI'], Tension: ['V', '♭VII', 'vii°7'], Borrowed: ['I', 'IV7'], Outside: ['viø'],
+  });
+  const leadIns = (minor) => Object.fromEntries(tableLayout(minor).flatMap((g) => g.columns)
+    .filter((c) => c.leadIns.length).map((c) => [c.roman, c.leadIns.map((l) => l.roman)]));
+  assert.deepEqual(leadIns(false), {
+    I: ['♭II7', '♭VII7'], iii: ['V/iii'], vi: ['V/vi'], ii: ['V/ii'], IV: ['V/IV'], V: ['V/V', '♯iv°7'],
+  });
+  assert.deepEqual(leadIns(true), { i: ['♭II7'], iv: ['V/iv'], '♭VI': ['V/♭VI'], V: ['V/V', '♯iv°7', '♭VI7'] });
+  // Every column and lead-in is a real chord key, and plays the chord it is named for.
+  for (const minor of [false, true]) {
+    for (const col of tableLayout(minor).flatMap((g) => g.columns)) {
+      for (const c of [col, ...col.leadIns]) {
+        assert.equal(chordFor({ tonic: 0, minor, layout: 'static' }, c.degree, { level: 2, alt: c.alt }).roman, c.roman);
+      }
+    }
+  }
 });

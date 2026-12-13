@@ -3,7 +3,7 @@
 
 import { PARAMS, MODULES, RATES } from './engine.js';
 import {
-  TONIC_NAMES, DEGREE_NAMES, EXT_LABELS, EXT_NAMES, bassNotes, chordFor, midiNoteName, nextDegrees, noteName,
+  TONIC_NAMES, DEGREE_NAMES, EXT_LABELS, EXT_NAMES, LEAD_IN_LEVEL, TABLE_LEVELS, bassNotes, chordFor, midiNoteName, nextDegrees, noteName, tableLayout,
   prefersFlats,
 } from './harmony.js';
 import { PROFILES, MODULE_CHANNELS, targetLabel } from './midi.js';
@@ -117,6 +117,8 @@ export function buildUI(inst, midi, { wake }) {
 
   // ---- chord builder ------------------------------------------------------
 
+  segmented($('view'), 'view', [['keys', 'Keys'], ['table', 'Table']]);
+
   const ckeys = $('ckeys');
   const keyEls = [];
   for (let k = 0; k < 12; k++) {
@@ -163,9 +165,92 @@ export function buildUI(inst, midi, { wake }) {
     const home = `${TONIC_NAMES[state.tonic]} ${state.minor ? 'minor' : 'major'}`;
     paintNext();
     paintLegend();
-    $('builderHint').textContent = state.layout === 'real'
-      ? `Each key is its own note. The chords come from ${home}.`
-      : `Each key is a degree of ${home}. The first key is always home.`;
+    $('builderHint').textContent = state.view === 'table'
+      ? `The chords of ${home}, grouped by job. Go down a column to add notes. The chords above a column lead into it.`
+      : state.layout === 'real'
+        ? `Each key is its own note. The chords come from ${home}.`
+        : `Each key is a degree of ${home}. The first key is always home.`;
+    paintTable();
+  };
+
+  // ---- chord table: the same chords, laid out by job ------------------------
+  // Every cell is a chord key at one dial position, so pressing a cell sets the
+  // dial and presses the key. The keyboard and MIDI light the table up too.
+
+  const ctable = $('ctable');
+  let cells = []; // { node, degree, alt, level (null for a lead-in) }
+  let heads = []; // { node, degree }
+  let tableMode = null;
+  const keyOfDegree = (d) => (state.layout === 'real' ? (state.tonic + d) % 12 : d);
+  const cellLevel = (c) => c.level ?? Math.max(state.ext, LEAD_IN_LEVEL);
+
+  const buildTable = () => {
+    cells = [];
+    heads = [];
+    const groups = tableLayout(state.minor);
+    const leadRows = Math.max(...groups.flatMap((g) => g.columns.map((c) => c.leadIns.length)));
+    const cell = (degree, alt, level) => {
+      const node = el('button', { type: 'button', class: `tcell${level === null ? ' tlead' : ''}` }, el('span', { class: 'tsym' }));
+      const c = { node, degree, alt, level };
+      momentary(node, () => {
+        inst.set('ext', cellLevel(c));
+        inst.pressKey(keyOfDegree(degree), 0.8, undefined, alt);
+      }, () => inst.releaseKey(keyOfDegree(degree)));
+      cells.push(c);
+      return node;
+    };
+    ctable.replaceChildren(...groups.map((g) => {
+      // Rows the other groups need for their lead-ins and this one does not.
+      const spare = leadRows - Math.max(...g.columns.map((c) => c.leadIns.length));
+      const group = el('div', { class: 'tgroup', role: 'group', 'aria-label': g.label },
+        el('h3', { 'data-fn': g.fn, text: g.label }),
+        el('div', { class: 'tcols' }, ...g.columns.flatMap((col) => {
+          const head = el('div', { class: 'thead', text: col.roman });
+          if (!col.alt) heads.push({ node: head, degree: col.degree });
+          return [
+            ...Array.from({ length: leadRows - col.leadIns.length }, (_, i) => el('span', { class: i < spare ? 'tgap spare' : 'tgap' })),
+            ...[...col.leadIns].reverse().map((l) => cell(l.degree, l.alt, null)),
+            head,
+            ...TABLE_LEVELS.map((level) => cell(col.degree, col.alt, level)),
+          ];
+        })));
+      group.style.setProperty('--cols', g.columns.length);
+      group.style.setProperty('--rows', leadRows + 1 + TABLE_LEVELS.length);
+      group.style.setProperty('--own-rows', leadRows - spare + 1 + TABLE_LEVELS.length);
+      return group;
+    }));
+  };
+
+  const paintTable = () => {
+    ctable.hidden = state.view !== 'table';
+    ckeys.hidden = !ctable.hidden;
+    document.querySelector('.stage').classList.toggle('wide-builder', !ctable.hidden);
+    if (ctable.hidden) return;
+    if (tableMode !== state.minor) { tableMode = state.minor; buildTable(); }
+    let above = null;
+    for (const c of cells) {
+      const chord = chordFor(state, keyOfDegree(c.degree), { level: cellLevel(c), alt: c.alt });
+      // Where the dial adds nothing new, the column has a gap.
+      const same = c.level !== null && above?.degree === c.degree && above.alt === c.alt && above.type === chord.type;
+      c.node.dataset.fn = chord.fn;
+      c.node.disabled = same;
+      paintSymbol(c.node.firstChild, same ? '' : chord.symbol);
+      c.node.setAttribute('aria-label', `${chord.symbol}, ${chord.roman}, ${chord.fnName}`);
+      above = { degree: c.degree, alt: c.alt, type: c.level === null ? null : chord.type };
+    }
+    paintTableState();
+  };
+
+  // Which cell is sounding, and which columns the chord usually moves to.
+  const paintTableState = () => {
+    if (ctable.hidden) return;
+    const a = inst.active;
+    for (const c of cells) {
+      const on = !!a && a.key === keyOfDegree(c.degree) && a.alt === c.alt && (c.level === null || c.level === a.chord.level);
+      c.node.classList.toggle('on', on);
+    }
+    const next = nextKeys();
+    for (const h of heads) h.node.classList.toggle('next', next.includes(keyOfDegree(h.degree)));
   };
 
   inst.on('keys', (held) => keyEls.forEach((b, k) => b.classList.toggle('held', held.includes(k))));
@@ -180,6 +265,7 @@ export function buildUI(inst, midi, { wake }) {
   const paintNext = () => {
     const next = nextKeys();
     keyEls.forEach((b, k) => b.classList.toggle('next', next.includes(k)));
+    paintTableState();
     return next;
   };
 
@@ -637,7 +723,7 @@ export function buildUI(inst, midi, { wake }) {
 
   inst.on('chord', paintReadout);
   inst.on('layout', () => { paintKeys(); paintReadout(); });
-  for (const path of ['tonic', 'minor', 'layout', 'ext', 'altLock', 'voicing']) {
+  for (const path of ['tonic', 'minor', 'layout', 'view', 'ext', 'altLock', 'voicing']) {
     inst.on('change', (p) => { if (p === path) { paintKeys(); paintReadout(); } });
   }
   paintKeys();

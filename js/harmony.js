@@ -213,6 +213,46 @@ export function chordFor(settings, key, { level = 1, alt = false } = {}) {
   };
 }
 
+// ---- the chords of a key as a table ----------------------------------------
+
+const TABLE_GROUPS = [['T', 'Home'], ['S', 'Away'], ['D', 'Tension'], ['B', 'Borrowed'], ['X', 'Outside']];
+export const TABLE_LEVELS = [1, 2, 3, 4, 5]; // triad, 7, 9, 11, 13
+export const LEAD_IN_LEVEL = 2; // a lead-in is at least a seventh
+
+// The same chords as the keys, laid out by job instead of by note.
+//   - A column is a chord that stands on its own: each key's ordinary chord,
+//     plus the borrowed chords that live under Shift.
+//   - A lead-in is a chord that exists to reach another one (A7 for Dm). It
+//     hangs off the column it leads to.
+//   - Left out: sus chords, inversions and the other Shift variants.
+// Columns and lead-ins are named by table row (the key in the static layout)
+// and whether Shift is needed, which is all chordFor wants.
+export function tableLayout(minor) {
+  const rows = degreeTable(minor);
+  const isLeadIn = (e, d, alt) => !!e.to && (alt || e.r !== d);
+  const columns = [];
+  rows.forEach((row, d) => row.forEach((e, i) => {
+    const alt = i === 1;
+    if (isLeadIn(e, d, alt)) return;
+    if (alt && (e.fn !== 'B' || e.f === 'inv')) return;
+    columns.push({ degree: d, alt, fn: e.fn, roman: e.n, root: e.r, leadIns: [] });
+  }));
+  const seen = new Set();
+  rows.forEach((row, d) => row.forEach((e, i) => {
+    const alt = i === 1;
+    if (!isLeadIn(e, d, alt) || seen.has(`${e.r} ${e.f}`)) return;
+    const target = columns.find((c) => !c.alt && c.degree === TO_DEGREE[e.to]);
+    if (!target) return;
+    seen.add(`${e.r} ${e.f}`);
+    target.leadIns.push({ degree: d, alt, fn: e.fn, roman: e.n });
+  }));
+  // Dominants first, so the usual way in sits nearest the chord.
+  for (const c of columns) c.leadIns.sort((a, b) => (a.fn === 'A' ? 0 : 1) - (b.fn === 'A' ? 0 : 1));
+  return TABLE_GROUPS
+    .map(([fn, label]) => ({ fn, label, columns: columns.filter((c) => c.fn === fn).sort((a, b) => a.root - b.root) }))
+    .filter((g) => g.columns.length);
+}
+
 // Which chord tones a keyboard player would actually put down.
 // Big chords lose the perfect fifth, and a 13th chord loses its natural 11th.
 // Rootless: chords of four notes or more leave the root to the bass, the way

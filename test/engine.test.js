@@ -270,3 +270,13 @@ test('the looper keeps lead notes with their length', () => {
   run(2);
   assert.deepEqual(sounding('lead'), []);
 });
+
+test('a key can be pressed for either of its chords without Shift', () => {
+  const { inst } = rig();
+  inst.pressKey(5, 0.8, undefined, true); // the borrowed iv, as the chord table asks for it
+  assert.equal(inst.active.chord.symbol, 'Fm6');
+  assert.equal(inst.active.alt, true);
+  inst.releaseKey(5);
+  inst.pressKey(5);
+  assert.equal(inst.active.chord.symbol, 'Fmaj7');
+});

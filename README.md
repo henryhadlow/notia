@@ -127,6 +127,16 @@ plain dominants become the 11 chord, which the table writes 7sus2/4.
 | Suspended 4th | 5 | sus4 | 7sus4 | 7sus2/4 | 7sus2/4 | 13sus4 |
 | Suspended 2nd | 5 | sus2 | sus2/4 | 7sus2 | 7sus2/4 | 13sus4 |
 
+**Table view.** The Keys / Table switch in the Chord builder swaps the twelve
+keys for a table of the same chords, grouped by job: Home, Away, Tension, then
+the Borrowed chords. Each chord is a column, and going down the column adds
+notes (triad, 7, 9, 11, 13), so every chord is one press and the dial is not
+needed. The dashed chords above a column lead into it (A7 above Dm); they are
+sevenths, or richer if the last chord played was. The table leaves out the
+sus chords, the inversions and the other Shift variants, which are still on
+the keys. The computer keyboard and MIDI play the keys as before in either
+view, and light up the matching cell.
+
 **Voicing.** The fader sets the register. Every chord is placed in the octave
 around that point, so changing chord or home key picks the nearest inversion
 instead of jumping the whole shape. Close, Open and Wide set how spread out

@@ -53,6 +53,7 @@ export const PARAMS = {
   'tonic': int(0, 11, 'Home key'),
   'minor': bool('Minor'),
   'layout': pick(['static', 'real'], 'Layout'),
+  'view': pick(['keys', 'table'], 'Chord layout'),
   'ext': int(0, 5, 'Extensions'),
   'altLock': bool('Shift lock'),
   'hold': bool('Hold'),
@@ -88,7 +89,7 @@ for (const m of MODULES) {
 
 export function defaultState() {
   return {
-    tonic: 0, minor: false, layout: 'static', ext: 2, altLock: false, hold: false,
+    tonic: 0, minor: false, layout: 'static', view: 'keys', ext: 2, altLock: false, hold: false,
     voicing: 60, spread: 'open', tempo: 96, time: '4/4', swing: 0, plate: 'strum',
     keys: { on: true, vol: 0.8, tone: 0.5, octave: 0, sound: 'tines' },
     bass: { on: true, vol: 0.75, tone: 0.5, octave: 0, sound: 'round', mode: 'linked', pattern: 'pulse', waltz: 'waltz' },
@@ -273,9 +274,10 @@ export class Instrument {
     this.emit('shift', this.alt);
   }
 
-  pressKey(key, vel = 0.8, time) {
+  // alt says which of the key's two chords to play; left out, Shift decides.
+  pressKey(key, vel = 0.8, time, alt = this.alt) {
     if (this.held.some((h) => h.key === key)) return;
-    const entry = { key, alt: this.alt, vel };
+    const entry = { key, alt, vel };
     this.held.push(entry);
     this.setChord(this.chordForKey(key, entry.alt), vel, time, entry);
     this.emit('keys', this.held.map((h) => h.key));
