@@ -66,9 +66,6 @@ export const CHORD_TYPES = {
   '7sus2/4': [0, 2, 5, 7, 10],
 
   // Beyond the table: major sixths, bare fifths, diminished chords and full thirteenths.
-  '6': [0, 4, 7, 9],
-  '6/9': [0, 4, 7, 9, 14],
-  '6/9#11': [0, 4, 7, 9, 14, 18],
   'x5': [0, 7],
   'xb5': [0, 6],
   'dim': [0, 3, 6],
@@ -101,7 +98,6 @@ export const LADDERS = {
   lyd: ['x5', 'maj', 'maj7', 'maj9', 'maj9#11', 'maj13#11'], // the sharp 11th is in the key
   lydB: ['x5', 'maj', 'maj7', 'maj7#11', 'maj9#11', 'maj13#11'], // borrowed, and its 9th is outside the key
   min: ['x5', 'm', 'm7', 'm9', 'm11', 'm13'],
-  maj6: ['x5', 'maj', '6', '6/9', '6/9#11', 'maj13'], // a major chord at rest: the Major type with Shift
   min6: ['x5', 'm', 'm6', 'm6/9', 'm6/11', 'm6maj7'], // a minor chord at rest, or the borrowed iv
   inv: ['m#5', 'm#5', 'm7#5', 'm7#5', 'm7#5', 'm7#5'], // a major chord with its third in the bass
   hdim: ['xb5', 'dim', 'm7b5', 'm7b5add11', 'm11b5', 'm7b5b13'],
@@ -163,42 +159,6 @@ const MINOR = [
   [c(11, 'dim', 'vii°7', 'D'), c(11, 'inv', 'V⁶', 'D')],
 ];
 
-// Chord-type override: any key can be made to play a chosen kind of chord on
-// its own note, whatever the home key. Each kind has a plain form and a Shift form.
-export const QUALITIES = {
-  maj: { label: 'Major', families: ['maj', 'maj6'] },
-  min: { label: 'Minor', families: ['min', 'min6'] },
-  dom: { label: 'Dominant', families: ['domMaj', 'domMin'] },
-  sus: { label: 'Sus', families: ['sus', 'sus2'] },
-  dim: { label: 'Dim', families: ['hdim', 'dim'] },
-};
-export const QUALITY_NAMES = ['key', ...Object.keys(QUALITIES)];
-
-const NUMERALS = ['I', '♭II', 'II', '♭III', 'III', 'IV', '♯IV', 'V', '♭VI', 'VI', '♭VII', 'VII'];
-const lower = (n) => n.replace(/[IV]+/, (m) => m.toLowerCase());
-const FAMILY_NUMERAL = {
-  maj: (n) => n, maj6: (n) => `${n}6`, min: lower, min6: (n) => `${lower(n)}6`,
-  domMaj: (n) => `${n}7`, domMin: (n) => `${n}7`, sus: (n) => `${n}sus`, sus2: (n) => `${n}sus`,
-  hdim: (n) => `${lower(n)}ø`, dim: (n) => `${lower(n)}°7`,
-};
-
-// The table entry for an overridden key. If the chord also lives somewhere in
-// the home key (A7 in C major is V/ii), it keeps that name and colour.
-function overrideEntry(minor, degree, family, lvl) {
-  const type = LADDERS[family][lvl];
-  let found = null;
-  for (const row of degreeTable(minor)) {
-    for (const e of row) {
-      if (e.r !== degree || LADDERS[e.f][lvl] !== type) continue;
-      if (e.f === family) { found = e; break; }
-      found ??= e;
-    }
-    if (found?.f === family) break;
-  }
-  if (found) return { r: degree, f: family, n: found.n, fn: found.fn, to: found.to };
-  return { r: degree, f: family, n: FAMILY_NUMERAL[family](NUMERALS[degree]), fn: 'X' };
-}
-
 export function degreeTable(minor) {
   return minor ? MINOR : MAJOR;
 }
@@ -212,16 +172,12 @@ export function degreeForKey(key, tonic, layout) {
 
 // The chord a key plays.
 //   settings: { tonic 0-11, minor bool, layout 'static'|'real' }
-//   options:  { level 0-5 (dial position), alt bool (Shift),
-//               quality 'key' or a name from QUALITIES (chord-type override) }
-export function chordFor(settings, key, { level = 1, alt = false, quality = 'key' } = {}) {
+//   options:  { level 0-5 (dial position), alt bool (Shift) }
+export function chordFor(settings, key, { level = 1, alt = false } = {}) {
   const { tonic, minor, layout } = settings;
   const degree = degreeForKey(key, tonic, layout);
   const lvl = Math.max(0, Math.min(EXT_LABELS.length - 1, Math.round(level)));
-  const override = QUALITIES[quality];
-  const entry = override
-    ? overrideEntry(minor, degree, override.families[alt ? 1 : 0], lvl)
-    : degreeTable(minor)[degree][alt ? 1 : 0];
+  const entry = degreeTable(minor)[degree][alt ? 1 : 0];
   const type = LADDERS[entry.f][lvl];
   const intervals = CHORD_TYPES[type];
   const root = mod(tonic + entry.r, 12);
@@ -238,7 +194,6 @@ export function chordFor(settings, key, { level = 1, alt = false, quality = 'key
     key,
     degree,
     alt,
-    quality: override ? quality : 'key',
     level: lvl,
     root,
     rootName,
@@ -342,7 +297,6 @@ const FAMILY_SCALES = {
   maj: [0, 2, 4, 5, 7, 9, 11],
   lyd: [0, 2, 4, 6, 7, 9, 11],
   lydB: [0, 2, 4, 6, 7, 9, 11],
-  maj6: [0, 2, 4, 5, 7, 9, 11],
   min: [0, 2, 3, 5, 7, 9, 10], // dorian
   min6: [0, 2, 3, 5, 7, 9, 11], // melodic minor
   inv: [0, 1, 3, 5, 7, 8, 10], // the major scale of the chord it stands for

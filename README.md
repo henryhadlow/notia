@@ -96,10 +96,9 @@ in Nopia's original video, on all twelve roots:
 - dominant: 7, 9, 13, 7♭9, 7♯9, 7♭9♭13, 7♯9♭13, 9♯11
 - suspended: sus2, sus4, sus2/4, 7sus2, 7sus4, 7sus2/4
 
-It adds fourteen of its own so the dial can go further in both directions: bare
+It adds eleven of its own so the dial can go further in both directions: bare
 fifths, diminished triads and sevenths, three richer half-diminished chords,
-full thirteenths (m13, maj13♯11, 13♯11, 13sus4), and the major sixth chords
-(6, 6/9, 6/9♯11), which are reached with the Major chord type and Shift.
+and full thirteenths (m13, maj13♯11, 13♯11, 13sus4).
 
 The Nopia table says which chords exist, not which key and dial position
 produce each one. The mapping here is this project's own. Every one of the 31
@@ -127,22 +126,6 @@ plain dominants become the 11 chord, which the table writes 7sus2/4.
 | Tritone substitute, backdoor | 5 | maj | 7 | 9 | 9♯11 | 13♯11 |
 | Suspended 4th | 5 | sus4 | 7sus4 | 7sus2/4 | 7sus2/4 | 13sus4 |
 | Suspended 2nd | 5 | sus2 | sus2/4 | 7sus2 | 7sus2/4 | 13sus4 |
-
-**Chord type.** In the Home key panel. *In key* is the normal behaviour
-described above. Choose Major, Minor, Dominant, Sus or Dim and every key plays
-that kind of chord on its own note, whether or not it belongs to the home key,
-so any chord can be reached without moving the home key. Click a type to keep
-it on (click it again to go back), or hold its number key (7, 8, 9, 0, -) just
-for the next chord, the way Shift works. The dial still sets the extensions,
-and Shift gives each type a second form:
-
-| Type | Dial 7, 9, 11, 13 | With Shift |
-|---|---|---|
-| Major | maj7, maj9, maj9♯11, maj13 | 6, 6/9, 6/9♯11, maj13 |
-| Minor | m7, m9, m11, m13 | m6, m6/9, m6/11, m6maj7 |
-| Dominant | 7, 9, 7sus2/4, 13 | 7, 7♭9, 7♯9, 7♭9♭13 |
-| Sus | 7sus4, 7sus2/4, 7sus2/4, 13sus4 | sus2/4, 7sus2, 7sus2/4, 13sus4 |
-| Dim | m7♭5, m7♭5(11), m11♭5, m7♭5♭13 | °7 |
 
 **Voicing.** The fader sets the register. Every chord is placed in the octave
 around that point, so changing chord or home key picks the nearest inversion

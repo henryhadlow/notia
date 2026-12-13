@@ -17,7 +17,7 @@ inst.addSink(midi);
 
 try {
   const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
-  if (saved) inst.loadState({ ...saved, hold: false, quality: 'key' });
+  if (saved) inst.loadState({ ...saved, hold: false });
 } catch { /* start from the defaults */ }
 
 let saveTimer = 0;
@@ -61,7 +61,6 @@ const CHORD_KEYS = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'Key
 const STRUM_KEYS = ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Comma', 'Period', 'Slash'];
 const LEAD_NOTES = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76]; // the same row as a melody keyboard
 const DIAL_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'];
-const TYPE_KEYS = { Digit7: 'maj', Digit8: 'min', Digit9: 'dom', Digit0: 'sus', Minus: 'dim' }; // held, like Shift
 
 let tabbing = false; // true while the person is moving focus with Tab
 window.addEventListener('pointerdown', () => { tabbing = false; }, true);
@@ -93,7 +92,6 @@ window.addEventListener('keydown', (e) => {
     else inst.strum(i, 0.75);
   }
   else if ((i = DIAL_KEYS.indexOf(code)) >= 0) inst.set('ext', i);
-  else if (code in TYPE_KEYS) inst.holdQuality(TYPE_KEYS[code], true);
   else if (code === 'KeyK') inst.bassPad('root', true);
   else if (code === 'KeyL') inst.bassPad('alt', true);
   else if (code === 'KeyQ') inst.set('minor', !inst.state.minor);
@@ -112,7 +110,6 @@ window.addEventListener('keyup', (e) => {
   const lead = STRUM_KEYS.indexOf(code);
   if (lead >= 0) inst.leadOff(LEAD_NOTES[lead]);
   if (i >= 0) inst.releaseKey(i);
-  else if (code in TYPE_KEYS) inst.holdQuality(TYPE_KEYS[code], false);
   else if (code === 'KeyK') inst.bassPad('root', false);
   else if (code === 'KeyL') inst.bassPad('alt', false);
 });
@@ -122,7 +119,6 @@ window.addEventListener('blur', () => {
   for (const h of [...inst.held]) inst.releaseKey(h.key);
   inst.setShift(false);
   inst.releaseLead();
-  for (const name of Object.values(TYPE_KEYS)) inst.holdQuality(name, false);
   inst.bassPad('root', false);
   inst.bassPad('alt', false);
 });

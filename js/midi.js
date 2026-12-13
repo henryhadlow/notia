@@ -8,11 +8,6 @@ export const MODULE_CHANNELS = { keys: 0, bass: 1, arp: 2, pad: 3, lead: 4 }; //
 export const ACTIONS = {
   'act:shift': 'Shift (second chord)',
   'act:sustain': 'Hold while pressed',
-  'act:typeMaj': 'Chord type: major (while held)',
-  'act:typeMin': 'Chord type: minor (while held)',
-  'act:typeDom': 'Chord type: dominant (while held)',
-  'act:typeSus': 'Chord type: sus (while held)',
-  'act:typeDim': 'Chord type: dim (while held)',
   'act:bassRoot': 'Bass pad: root',
   'act:bassAlt': 'Bass pad: alternate',
   'act:repeat': 'Beat repeat',

@@ -165,7 +165,6 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; height: 
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
 
-.seg button.held { background: var(--fn-X); color: var(--on-fn); }
 .seg kbd { margin-left: 6px; opacity: 0.6; }
 @media (hover: none) { .seg kbd { display: none; } }
 
@@ -175,8 +174,6 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; height: 
 
 .stage { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(190px, 0.6fr) minmax(250px, 0.95fr); gap: var(--gap); }
 
-.types .seg button { flex: 1 1 auto; white-space: nowrap; padding-inline: 4px; }
-.types .seg kbd { display: none; }
 .ckeys { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 8px; }
 .ckey {
   position: relative; min-width: 0; height: 118px; padding: 8px 6px 14px;
