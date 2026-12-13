@@ -253,3 +253,8 @@ test('the table groups a key\'s chords by job and hangs lead-ins off their targe
     }
   }
 });
+
+test('an inversion is named for the notes it has', () => {
+  assert.equal(chordFor(C, 4, { level: 1, alt: true }).alias, 'C/E');      // E G C
+  assert.equal(chordFor(C, 4, { level: 2, alt: true }).alias, 'Cadd9/E');  // E G C D
+});

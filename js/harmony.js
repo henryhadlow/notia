@@ -202,7 +202,7 @@ export function chordFor(settings, key, { level = 1, alt = false } = {}) {
     intervals,
     symbol: rootName + typeLabel(type),
     // A minor chord with a sharp fifth is a major chord over its third: Em♯5 is C/E.
-    alias: entry.f === 'inv' ? `${noteName(root + 8, flats)}${lvl > 0 ? 'add9' : ''}/${rootName}` : null,
+    alias: entry.f === 'inv' ? `${noteName(root + 8, flats)}${type === 'm7#5' ? 'add9' : ''}/${rootName}` : null,
     roman: entry.n,
     fn: entry.fn,
     fnName: FUNCTIONS[entry.fn],
@@ -224,7 +224,8 @@ export const LEAD_IN_LEVEL = 2; // a lead-in is at least a seventh
 //     plus the borrowed chords that live under Shift.
 //   - A lead-in is a chord that exists to reach another one (A7 for Dm). It
 //     hangs off the column it leads to.
-//   - Left out: sus chords, inversions and the other Shift variants.
+//   - The rest of the Shift chords (sus chords, inversions) have no place of
+//     their own; the page swaps them into their key's column while Shift is on.
 // Columns and lead-ins are named by table row (the key in the static layout)
 // and whether Shift is needed, which is all chordFor wants.
 export function tableLayout(minor) {

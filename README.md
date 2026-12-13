@@ -132,9 +132,10 @@ keys for a table of the same chords, grouped by job: Home, Away, Tension, then
 the Borrowed chords. Each chord is a column, and going down the column adds
 notes (triad, 7, 9, 11, 13), so every chord is one press and the dial is not
 needed. The dashed chords above a column lead into it (A7 above Dm); they are
-sevenths, or richer if the last chord played was. The table leaves out the
-sus chords, the inversions and the other Shift variants, which are still on
-the keys. The computer keyboard and MIDI play the keys as before in either
+sevenths, or richer if the last chord played was. Shift (or Lock) swaps each
+main column for its key's second chord, as it does on the keys: Dm becomes
+Dsus, G becomes Gsus, Em becomes C/E. The lead-ins and the borrowed chords
+are second chords already, so they stay put. The computer keyboard and MIDI play the keys as before in either
 view, and light up the matching cell.
 
 **Voicing.** The fader sets the register. Every chord is placed in the octave

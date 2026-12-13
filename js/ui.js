@@ -166,7 +166,9 @@ export function buildUI(inst, midi, { wake }) {
     paintNext();
     paintLegend();
     $('builderHint').textContent = state.view === 'table'
-      ? `The chords of ${home}, grouped by job. Go down a column to add notes. The chords above a column lead into it.`
+      ? inst.alt
+        ? `Shift is on: the main columns show each key's second chord. The lead-ins and borrowed chords stay put.`
+        : `The chords of ${home}, grouped by job. Go down a column to add notes. The chords above a column lead into it.`
       : state.layout === 'real'
         ? `Each key is its own note. The chords come from ${home}.`
         : `Each key is a degree of ${home}. The first key is always home.`;
@@ -178,23 +180,26 @@ export function buildUI(inst, midi, { wake }) {
   // dial and presses the key. The keyboard and MIDI light the table up too.
 
   const ctable = $('ctable');
-  let cells = []; // { node, degree, alt, level (null for a lead-in) }
-  let heads = []; // { node, degree }
+  let cells = []; // { node, degree, alt, level (null for a lead-in), shifts }
+  let heads = []; // { node, degree, alt, shifts }
   let tableMode = null;
   const keyOfDegree = (d) => (state.layout === 'real' ? (state.tonic + d) % 12 : d);
   const cellLevel = (c) => c.level ?? Math.max(state.ext, LEAD_IN_LEVEL);
+  // A column that shows a key's ordinary chord swaps to its second chord under
+  // Shift, as the key does. Lead-ins and borrowed columns stay as they are.
+  const cellAlt = (c) => (c.shifts ? inst.alt : c.alt);
 
   const buildTable = () => {
     cells = [];
     heads = [];
     const groups = tableLayout(state.minor);
     const leadRows = Math.max(...groups.flatMap((g) => g.columns.map((c) => c.leadIns.length)));
-    const cell = (degree, alt, level) => {
+    const cell = (degree, alt, level, shifts = false) => {
       const node = el('button', { type: 'button', class: `tcell${level === null ? ' tlead' : ''}` }, el('span', { class: 'tsym' }));
-      const c = { node, degree, alt, level };
+      const c = { node, degree, alt, level, shifts };
       momentary(node, () => {
         inst.set('ext', cellLevel(c));
-        inst.pressKey(keyOfDegree(degree), 0.8, undefined, alt);
+        inst.pressKey(keyOfDegree(degree), 0.8, undefined, cellAlt(c));
       }, () => inst.releaseKey(keyOfDegree(degree)));
       cells.push(c);
       return node;
@@ -205,13 +210,13 @@ export function buildUI(inst, midi, { wake }) {
       const group = el('div', { class: 'tgroup', role: 'group', 'aria-label': g.label },
         el('h3', { 'data-fn': g.fn, text: g.label }),
         el('div', { class: 'tcols' }, ...g.columns.flatMap((col) => {
-          const head = el('div', { class: 'thead', text: col.roman });
-          if (!col.alt) heads.push({ node: head, degree: col.degree });
+          const head = el('div', { class: 'thead' });
+          heads.push({ node: head, degree: col.degree, alt: col.alt, shifts: !col.alt });
           return [
             ...Array.from({ length: leadRows - col.leadIns.length }, (_, i) => el('span', { class: i < spare ? 'tgap spare' : 'tgap' })),
             ...[...col.leadIns].reverse().map((l) => cell(l.degree, l.alt, null)),
             head,
-            ...TABLE_LEVELS.map((level) => cell(col.degree, col.alt, level)),
+            ...TABLE_LEVELS.map((level) => cell(col.degree, col.alt, level, !col.alt)),
           ];
         })));
       group.style.setProperty('--cols', g.columns.length);
@@ -229,15 +234,17 @@ export function buildUI(inst, midi, { wake }) {
     if (tableMode !== state.minor) { tableMode = state.minor; buildTable(); }
     let above = null;
     for (const c of cells) {
-      const chord = chordFor(state, keyOfDegree(c.degree), { level: cellLevel(c), alt: c.alt });
+      const chord = chordFor(state, keyOfDegree(c.degree), { level: cellLevel(c), alt: cellAlt(c) });
       // Where the dial adds nothing new, the column has a gap.
-      const same = c.level !== null && above?.degree === c.degree && above.alt === c.alt && above.type === chord.type;
+      const same = c.level !== null && above?.degree === c.degree && above.shifts === c.shifts && above.type === chord.type;
+      const name = chord.alias ?? chord.symbol; // an inversion goes by its slash-chord name here
       c.node.dataset.fn = chord.fn;
       c.node.disabled = same;
-      paintSymbol(c.node.firstChild, same ? '' : chord.symbol);
-      c.node.setAttribute('aria-label', `${chord.symbol}, ${chord.roman}, ${chord.fnName}`);
-      above = { degree: c.degree, alt: c.alt, type: c.level === null ? null : chord.type };
+      paintSymbol(c.node.firstChild, same ? '' : name);
+      c.node.setAttribute('aria-label', `${name}, ${chord.roman}, ${chord.fnName}`);
+      above = { degree: c.degree, shifts: c.shifts, type: c.level === null ? null : chord.type };
     }
+    for (const h of heads) h.node.textContent = chordFor(state, keyOfDegree(h.degree), { level: 2, alt: cellAlt(h) }).roman;
     paintTableState();
   };
 
@@ -246,11 +253,11 @@ export function buildUI(inst, midi, { wake }) {
     if (ctable.hidden) return;
     const a = inst.active;
     for (const c of cells) {
-      const on = !!a && a.key === keyOfDegree(c.degree) && a.alt === c.alt && (c.level === null || c.level === a.chord.level);
+      const on = !!a && a.key === keyOfDegree(c.degree) && a.alt === cellAlt(c) && (c.level === null || c.level === a.chord.level);
       c.node.classList.toggle('on', on);
     }
     const next = nextKeys();
-    for (const h of heads) h.node.classList.toggle('next', next.includes(keyOfDegree(h.degree)));
+    for (const h of heads) h.node.classList.toggle('next', h.shifts && next.includes(keyOfDegree(h.degree)));
   };
 
   inst.on('keys', (held) => keyEls.forEach((b, k) => b.classList.toggle('held', held.includes(k))));
