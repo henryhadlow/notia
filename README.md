@@ -166,6 +166,23 @@ help you get:
   brings its own (over E7 in C major the G key plays G♯).
 - *Chord*: keys move to the nearest chord tone.
 
+In Scale, the Scale menu chooses which scale. *Follow the chord* is the
+behaviour above. Every other choice is a fixed scale counted from the home
+note, which stays put while the chords change, the way a blues scale is
+played over a whole tune:
+
+| Group | Scales |
+|---|---|
+| Everyday | major pentatonic, minor pentatonic, blues, major blues |
+| Modes | dorian, phrygian, lydian, mixolydian |
+| Ethiopian | tizita minor, bati major, ambassel, anchihoye (tizita major and bati minor are the two pentatonics above) |
+| Further afield | harmonic minor, freygish, double harmonic, in-sen, whole tone, diminished |
+
+The Ethiopian scales are the usual equal-tempered spellings; the real
+tunings sit between the piano's notes. A mode of the home key is rarely
+needed: with *Follow the chord*, a tune that sits on Dm in C major is already
+in D dorian.
+
 The looper records lead notes along with the chords.
 
 Effects: filter, drive, tape wobble, delay, reverb, and a beat repeat you hold.

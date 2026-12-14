@@ -3,7 +3,7 @@
 
 import { PARAMS, MODULES, RATES } from './engine.js';
 import {
-  TONIC_NAMES, DEGREE_NAMES, EXT_LABELS, EXT_NAMES, bassNotes, chordFor, midiNoteName, nextDegrees, noteName,
+  TONIC_NAMES, DEGREE_NAMES, EXT_LABELS, EXT_NAMES, LEAD_SCALES, bassNotes, chordFor, midiNoteName, nextDegrees, noteName, scaleSpelling,
   prefersFlats,
 } from './harmony.js';
 import { PROFILES, MODULE_CHANNELS, targetLabel } from './midi.js';
@@ -318,9 +318,11 @@ export function buildUI(inst, midi, { wake }) {
   }
   function paintLead() {
     const flats = prefersFlats(state.tonic, state.minor);
+    // A fixed scale names its own notes; anything else follows the home key.
+    const spelled = state.lead.snap === 'scale' ? scaleSpelling(state.tonic, state.lead.scale) : new Map();
     leadKeys.forEach((k, i) => {
       const out = inst.leadTarget(LEAD_LOW + i);
-      k.firstChild.textContent = noteName(out, flats);
+      k.firstChild.textContent = spelled.get(((out % 12) + 12) % 12) ?? noteName(out, flats);
       k.classList.toggle('moved', out !== LEAD_LOW + i);
     });
   }
@@ -366,6 +368,7 @@ export function buildUI(inst, midi, { wake }) {
   }
   inst.on('lead', (note, on) => leadKeys[note - LEAD_LOW]?.classList.toggle('held', on));
   onParam('lead.snap', paintLead);
+  onParam('lead.scale', paintLead);
 
   segmented($('plate'), 'plate', [['strum', 'Strum'], ['lead', 'Lead']]);
   onParam('plate', (v) => {
@@ -467,13 +470,27 @@ export function buildUI(inst, midi, { wake }) {
     if (m === 'lead') {
       const snap = el('div', { class: 'seg', 'data-learn': 'lead.snap', role: 'group', 'aria-label': 'Lead notes' });
       segmented(snap, 'lead.snap', [['free', 'Free'], ['scale', 'Scale'], ['chord', 'Chord']]);
+      // Which scale "Scale" means: the one that fits each chord, or one fixed on the home note.
+      const groups = [...new Set(Object.values(LEAD_SCALES).map((s) => s.group))];
+      const scale = el('select', { id: 'c-lead-scale' },
+        el('option', { value: 'chord', text: 'Follow the chord' }),
+        ...groups.map((g) => el('optgroup', { label: g },
+          ...Object.entries(LEAD_SCALES).filter(([, s]) => s.group === g).map(([id, s]) => el('option', { value: id, text: s.label })))));
+      scale.addEventListener('change', () => inst.set('lead.scale', scale.value));
+      const scaleCtl = el('label', { class: 'ctl', 'data-learn': 'lead.scale' }, el('span', { class: 'ctl-label', text: 'Scale' }), scale);
       const note = el('p', { class: 'module-blurb' });
-      onParam('lead.snap', (v) => {
+      const paintBlurb = () => {
+        const { snap: v, scale: name } = state.lead;
+        const fixed = LEAD_SCALES[name];
+        scale.value = name;
+        scaleCtl.hidden = v !== 'scale';
         note.textContent = v === 'free' ? 'Every key plays its own note.'
-          : v === 'scale' ? 'Keys move to the nearest note of the scale that fits the chord.'
-            : 'Keys move to the nearest note of the chord.';
-      });
-      body.append(snap, note);
+          : v === 'chord' ? 'Keys move to the nearest note of the chord.'
+            : fixed ? `Keys move to the nearest note of ${TONIC_NAMES[state.tonic]} ${fixed.label.replace(/ \(.*/, '').toLowerCase()}, whatever the chord.`
+              : 'Keys move to the nearest note of the scale that fits the chord.';
+      };
+      for (const path of ['lead.snap', 'lead.scale', 'tonic']) onParam(path, paintBlurb);
+      body.append(snap, scaleCtl, note);
     }
     if (m === 'arp') {
       body.append(

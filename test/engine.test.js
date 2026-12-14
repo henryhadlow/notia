@@ -270,3 +270,15 @@ test('the looper keeps lead notes with their length', () => {
   run(2);
   assert.deepEqual(sounding('lead'), []);
 });
+
+test('the lead can be held to a fixed scale', () => {
+  const { inst, sounding } = rig();
+  inst.pressKey(7); // G7
+  inst.set('lead.scale', 'blues');
+  inst.leadOn(64); // E has no place in C blues: the tie goes down to E flat
+  assert.deepEqual(sounding('lead'), [63]);
+  inst.leadOff(64);
+  inst.set('lead.scale', 'chord');
+  inst.leadOn(64);
+  assert.deepEqual(sounding('lead'), [64]);
+});

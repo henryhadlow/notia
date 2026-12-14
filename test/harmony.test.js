@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CHORD_TYPES, NOPIA_TABLE, LADDERS, EXT_LABELS, chordFor, nextDegrees, scaleFor, snapNote, degreeTable, voiceChord, strumNotes, bassNotes, mod,
+  CHORD_TYPES, NOPIA_TABLE, LADDERS, EXT_LABELS, chordFor, nextDegrees, scaleFor, snapNote, scaleSpelling, LEAD_SCALES, degreeTable, voiceChord, strumNotes, bassNotes, mod,
 } from '../js/harmony.js';
 
 const C = { tonic: 0, minor: false, layout: 'static' };
@@ -233,4 +233,40 @@ test('each chord points at the chords it usually moves to', () => {
 test('an inversion is named for the notes it has', () => {
   assert.equal(chordFor(C, 4, { level: 1, alt: true }).alias, 'C/E');      // E G C
   assert.equal(chordFor(C, 4, { level: 2, alt: true }).alias, 'Cadd9/E');  // E G C D
+});
+
+test('a fixed lead scale is counted from the home note and ignores the chord', () => {
+  const g7 = chordFor(C, 7, { level: 2 });
+  const run = (settings, scale, chord = g7) => [...new Set(Array.from({ length: 13 }, (_, i) => snapNote(60 + i, chord, settings, 'scale', scale)))];
+  assert.deepEqual(run(C, 'blues'), [60, 63, 65, 66, 67, 70, 72]);       // C E♭ F G♭ G B♭
+  assert.deepEqual(run(C, 'blues', null), run(C, 'blues'));
+  assert.deepEqual(run(C, 'ambassel'), [60, 61, 65, 67, 68, 72]);        // C D♭ F G A♭
+  assert.deepEqual([...new Set(run({ ...C, tonic: 2 }, 'majPent').map((n) => mod(n, 12)))].sort((a, b) => a - b), [2, 4, 6, 9, 11]); // D E F♯ A B
+  assert.deepEqual(run(C, 'chord'), [60, 62, 64, 65, 67, 69, 71, 72]);   // unchanged: the scale that fits G7
+  assert.equal(snapNote(66, g7, C, 'chord', 'blues'), 65);               // chord mode takes no notice of the scale
+  assert.equal(snapNote(61, g7, C, 'free', 'blues'), 61);
+  for (const [name, s] of Object.entries(LEAD_SCALES)) {
+    assert.equal(s.steps[0], 0, name);
+    assert.deepEqual([...s.steps].sort((a, b) => a - b), s.steps, name);
+    assert.ok(s.steps.every((i) => Number.isInteger(i) && i >= 0 && i < 12), name);
+  }
+});
+
+test('a fixed scale spells its own notes', () => {
+  const spell = (tonic, name) => [...scaleSpelling(tonic, name).values()].join(' ');
+  assert.equal(spell(0, 'blues'), 'C E♭ F G♭ G B♭');
+  assert.equal(spell(4, 'dorian'), 'E F♯ G A B C♯ D');
+  assert.equal(spell(11, 'minPent'), 'B D E F♯ A');
+  assert.equal(spell(2, 'anchihoye'), 'D E♭ G A♭ B');
+  assert.equal(spell(0, 'lydian'), 'C D E F♯ G A B');
+  assert.equal(spell(0, 'diminished'), 'C D♭ E♭ E F♯ G A B♭');
+  assert.equal(spell(8, 'minPent'), 'A♭ B D♭ E♭ G♭'); // C flat goes by its plain name
+  assert.equal(scaleSpelling(0, 'chord').size, 0);
+  // Never a wrong note: every name given belongs to its pitch class.
+  const pcOf = (n) => (['C', 'D', 'E', 'F', 'G', 'A', 'B'].indexOf(n[0]) >= 0 ? [0, 2, 4, 5, 7, 9, 11]['CDEFGAB'.indexOf(n[0])] : NaN) + (n[1] === '♯' ? 1 : n[1] === '♭' ? -1 : 0);
+  for (let tonic = 0; tonic < 12; tonic++) {
+    for (const name of Object.keys(LEAD_SCALES)) {
+      for (const [pc, n] of scaleSpelling(tonic, name)) assert.equal(mod(pcOf(n), 12), pc, `${tonic} ${name} ${n}`);
+    }
+  }
 });

@@ -2,7 +2,7 @@
 // when, and hands them to "sinks" (the built-in synth, MIDI out).
 // It knows nothing about the DOM or Web Audio, so it runs under node for tests.
 
-import { chordFor, voiceChord, strumNotes, bassNotes, sameChord, snapNote, mod } from './harmony.js';
+import { chordFor, voiceChord, strumNotes, bassNotes, sameChord, snapNote, mod, LEAD_SCALE_NAMES } from './harmony.js';
 
 export const MODULES = ['keys', 'bass', 'arp', 'pad', 'lead'];
 
@@ -76,6 +76,7 @@ export const PARAMS = {
   'arp.gate': float(0.1, 1, 'Arp gate'),
   'plate': pick(['strum', 'lead'], 'Upper keys'),
   'lead.snap': pick(['free', 'scale', 'chord'], 'Lead notes'),
+  'lead.scale': pick(LEAD_SCALE_NAMES, 'Lead scale'),
 };
 for (const m of MODULES) {
   const name = m[0].toUpperCase() + m.slice(1);
@@ -94,7 +95,7 @@ export function defaultState() {
     bass: { on: true, vol: 0.75, tone: 0.5, octave: 0, sound: 'round', mode: 'linked', pattern: 'pulse', waltz: 'waltz' },
     arp: { on: false, vol: 0.55, tone: 0.5, octave: 1, sound: 'pluck', pattern: 'up', rate: '1/16', range: 2, gate: 0.6 },
     pad: { on: true, vol: 0.5, tone: 0.5, octave: 0, sound: 'warm' },
-    lead: { on: true, vol: 0.7, tone: 0.5, octave: 0, sound: 'soft', snap: 'scale' },
+    lead: { on: true, vol: 0.7, tone: 0.5, octave: 0, sound: 'soft', snap: 'scale', scale: 'chord' },
     fx: { filter: 0.5, drive: 0.05, tape: 0.2, delay: 0.15, reverb: 0.35, volume: 0.8 },
   };
 }
@@ -407,7 +408,7 @@ export class Instrument {
 
   // The note a lead key will actually sound over the current chord.
   leadTarget(note) {
-    return snapNote(note, this.active?.chord ?? this.last, this.state, this.state.lead.snap);
+    return snapNote(note, this.active?.chord ?? this.last, this.state, this.state.lead.snap, this.state.lead.scale);
   }
 
   leadOn(note, vel = 0.8, time) {

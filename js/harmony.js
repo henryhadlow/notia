@@ -325,13 +325,68 @@ export function scaleFor(chord, { tonic, minor }) {
   return scale;
 }
 
+// Scales the lead can be held to instead of following the chord. Each is
+// counted from the home note and stays put while the chords change, which is
+// how a blues scale or a pentatonic is normally played. The Ethiopian scales
+// are the usual equal-tempered spellings of the four qenet; tizita major and
+// bati minor are the major and minor pentatonic.
+export const LEAD_SCALES = {
+  majPent: { label: 'Major pentatonic (tizita major)', group: 'Everyday', steps: [0, 2, 4, 7, 9] },
+  minPent: { label: 'Minor pentatonic (bati minor)', group: 'Everyday', steps: [0, 3, 5, 7, 10] },
+  blues: { label: 'Blues', group: 'Everyday', steps: [0, 3, 5, 6, 7, 10] },
+  majBlues: { label: 'Major blues', group: 'Everyday', steps: [0, 2, 3, 4, 7, 9] },
+  dorian: { label: 'Dorian', group: 'Modes', steps: [0, 2, 3, 5, 7, 9, 10] },
+  phrygian: { label: 'Phrygian', group: 'Modes', steps: [0, 1, 3, 5, 7, 8, 10] },
+  lydian: { label: 'Lydian', group: 'Modes', steps: [0, 2, 4, 6, 7, 9, 11] },
+  mixolydian: { label: 'Mixolydian', group: 'Modes', steps: [0, 2, 4, 5, 7, 9, 10] },
+  tizitaMinor: { label: 'Tizita minor', group: 'Ethiopian', steps: [0, 2, 3, 7, 8] },
+  batiMajor: { label: 'Bati major', group: 'Ethiopian', steps: [0, 4, 5, 7, 11] },
+  ambassel: { label: 'Ambassel', group: 'Ethiopian', steps: [0, 1, 5, 7, 8] },
+  anchihoye: { label: 'Anchihoye', group: 'Ethiopian', steps: [0, 1, 5, 6, 9] },
+  harmonicMinor: { label: 'Harmonic minor', group: 'Further afield', steps: [0, 2, 3, 5, 7, 8, 11] },
+  freygish: { label: 'Freygish (phrygian dominant)', group: 'Further afield', steps: [0, 1, 4, 5, 7, 8, 10] },
+  doubleHarmonic: { label: 'Double harmonic', group: 'Further afield', steps: [0, 1, 4, 5, 7, 8, 11] },
+  insen: { label: 'In-sen', group: 'Further afield', steps: [0, 1, 5, 7, 10] },
+  wholeTone: { label: 'Whole tone', group: 'Further afield', steps: [0, 2, 4, 6, 8, 10] },
+  diminished: { label: 'Diminished (half, whole)', group: 'Further afield', steps: [0, 1, 3, 4, 6, 7, 9, 10] },
+};
+export const LEAD_SCALE_NAMES = ['chord', ...Object.keys(LEAD_SCALES)];
+
+// Note names for a fixed scale, spelled by scale degree so that C blues reads
+// E♭ G♭ B♭ and E dorian reads F♯ C♯. The sharpened fourth is a flattened fifth
+// when the scale also has a plain fourth. Returns a name for each pitch class
+// in the scale; a note that would need a double sharp or flat is left out.
+const LETTERS = 'CDEFGAB';
+const NATURALS = [0, 2, 4, 5, 7, 9, 11];
+const STEP_LETTER = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6]; // letters above the home note
+const PLAIN = { 'C♭': 'B', 'F♭': 'E', 'E♯': 'F', 'B♯': 'C' };
+export function scaleSpelling(tonic, name) {
+  const scale = LEAD_SCALES[name];
+  const names = new Map();
+  if (!scale) return names;
+  const home = LETTERS.indexOf(TONIC_NAMES[tonic][0]);
+  for (const step of scale.steps) {
+    const letter = (home + (step === 6 && scale.steps.includes(5) ? 4 : STEP_LETTER[step])) % 7;
+    const pc = mod(tonic + step, 12);
+    const acc = mod(pc - NATURALS[letter] + 6, 12) - 6;
+    if (Math.abs(acc) > 1) continue;
+    const spelled = LETTERS[letter] + ['♭', '', '♯'][acc + 1];
+    names.set(pc, PLAIN[spelled] ?? spelled);
+  }
+  return names;
+}
+
 // Move a played note to the nearest one that fits (the lower one on a tie).
-//   mode: 'free' (leave it alone) | 'scale' | 'chord' (chord tones only)
-export function snapNote(note, chord, settings, mode = 'scale') {
+//   mode:  'free' (leave it alone) | 'scale' | 'chord' (chord tones only)
+//   scale: in scale mode, 'chord' (the scale that fits the chord) or a name
+//          from LEAD_SCALES
+export function snapNote(note, chord, settings, mode = 'scale', scale = 'chord') {
   if (mode === 'free') return note;
+  const fixed = LEAD_SCALES[scale];
   const pcs = mode === 'chord'
     ? (chord ? chord.pcs : [0, settings.minor ? 3 : 4, 7].map((i) => mod(settings.tonic + i, 12)))
-    : scaleFor(chord, settings);
+    : fixed ? fixed.steps.map((i) => mod(settings.tonic + i, 12))
+      : scaleFor(chord, settings);
   for (let d = 0; d <= 6; d++) {
     if (pcs.includes(mod(note - d, 12))) return note - d;
     if (pcs.includes(mod(note + d, 12))) return note + d;
