@@ -229,3 +229,8 @@ test('each chord points at the chords it usually moves to', () => {
   const G = { tonic: 7, minor: false, layout: 'real' };
   assert.deepEqual(next(G, 2), [0]); // D7 in G goes home
 });
+
+test('an inversion is named for the notes it has', () => {
+  assert.equal(chordFor(C, 4, { level: 1, alt: true }).alias, 'C/E');      // E G C
+  assert.equal(chordFor(C, 4, { level: 2, alt: true }).alias, 'Cadd9/E');  // E G C D
+});
