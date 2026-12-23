@@ -105,7 +105,8 @@ produce each one. The mapping here is this project's own. Every one of the 31
 can be reached in a major home key; four (maj7♯11 and the three sus2 chords)
 have no place in a minor one.
 
-**Extensions dial.** Six positions: 5, 3, 7, 9, 11, 13. What gets added depends
+**Chord size dial.** Six positions: 5, 3, 7, 9, 11, 13 (musicians call the
+notes it adds extensions). What gets added depends
 on the chord's job, so the result stays in key where it can. A natural 11th
 clashes with a major third, so major chords take the sharp 11th there and
 plain dominants become the 11 chord, which the table writes 7sus2/4.
@@ -209,7 +210,7 @@ works. Out of the box:
 | Twelve keys from C3 | Chord keys |
 | The octave above | Strum strings. With the plate set to Lead, every key above the chord keys plays melody instead |
 | The octave below | Sets the home key |
-| Mod wheel | Extensions dial |
+| Mod wheel | Chord size dial |
 | Pitch bend | Bends everything |
 | Sustain pedal | Hold |
 | Pads 1 to 8 (notes 36 to 43, channel 10) | Bass root, bass alternate, Shift, major/minor, Keys, Bass, Arp, Pad on or off |
@@ -233,7 +234,7 @@ the layout needs. A 37-key one adds the home-key octave below.
 
 - **Arturia MiniLab 3** is the 25-key version: 25 keys, 8 knobs, 4 faders, 8 pads
   and touch strips for bend and modulation. A fader for voicing and a strip
-  for the extensions dial map well onto this instrument. There is a starting
+  for the chord size dial map well onto this instrument. There is a starting
   map for it, based on its factory preset; it has not been checked against
   the hardware, so use Learn to correct anything that is off.
 - **Novation Launchkey Mini 37** if you want a third octave, so the home-key
@@ -245,7 +246,7 @@ the layout needs. A 37-key one adds the home-key octave below.
 | Keys | Does |
 |---|---|
 | A W S E D F T G Y H U J | The twelve chord keys |
-| 1 to 6 | Extensions dial |
+| 1 to 6 | Chord size dial |
 | Shift | Second chord |
 | 7 8 9 0 - (held) | Major, minor, dominant, sus or dim chord on any key |
 | Space | Hold on or off |

@@ -53,7 +53,7 @@ export const PARAMS = {
   'tonic': int(0, 11, 'Home key'),
   'minor': bool('Minor'),
   'layout': pick(['static', 'real'], 'Layout'),
-  'ext': int(0, 5, 'Extensions'),
+  'ext': int(0, 5, 'Chord size'),
   'altLock': bool('Shift lock'),
   'hold': bool('Hold'),
   'voicing': int(48, 72, 'Voicing'),

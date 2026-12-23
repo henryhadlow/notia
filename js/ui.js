@@ -206,7 +206,7 @@ export function buildUI(inst, midi, { wake }) {
     paintLead();
   };
 
-  // ---- extensions dial ----------------------------------------------------
+  // ---- chord size dial ----------------------------------------------------
 
   const dial = $('dial');
   const angleFor = (level) => -135 + level * (270 / (EXT_LABELS.length - 1));
