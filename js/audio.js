@@ -114,6 +114,9 @@ export class AudioEngine {
   // Must be called from a click or key press.
   async start(state) {
     if (!this.ctx) {
+      // On iPhone and iPad a page's sound obeys the ring/silent switch unless the
+      // page says it is for playback, which an instrument is.
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not offered here */ }
       const Ctx = window.AudioContext || window.webkitAudioContext;
       this.ctx = new Ctx({ latencyHint: 'interactive' });
       this.build();

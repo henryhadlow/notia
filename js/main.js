@@ -32,6 +32,7 @@ inst.on('change', () => {
 // anywhere on the page switches the synth on.
 let ui;
 function wake() {
+  if (audio.running) return;
   const fresh = !audio.ctx;
   const started = audio.start(inst.state);
   if (fresh) {
@@ -40,8 +41,12 @@ function wake() {
   }
   started.then(() => ui?.paintSound(audio.running)).catch(() => ui?.paintSound(false));
 }
-window.addEventListener('pointerdown', wake, true);
-window.addEventListener('keydown', wake, true);
+// A touch only counts as the player's go-ahead once the finger lifts (iPhone
+// and iPad hold to this strictly), so listen for the release as well as the
+// press. The press is kept for the mouse, where it does count.
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
+  window.addEventListener(type, wake, true);
+}
 
 ui = buildUI(inst, midi, { wake });
 

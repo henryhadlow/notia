@@ -646,7 +646,7 @@ export function buildUI(inst, midi, { wake }) {
 
   const paintSound = (running) => {
     $('soundPill').dataset.state = running ? 'on' : 'off';
-    $('soundPill').textContent = running ? 'Sound on' : 'Sound off: click or press a key';
+    $('soundPill').textContent = running ? 'Sound on' : 'Sound off: tap, click or press a key';
   };
   $('soundPill').addEventListener('click', () => wake());
 
