@@ -339,7 +339,9 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; height: 
 .learn-row p { color: var(--muted); font-size: 13px; }
 .bindings { margin-top: 10px; }
 .bindings summary { font: 500 12px var(--mono); color: var(--muted); cursor: pointer; }
-.bindings ul { list-style: none; display: grid; gap: 4px; margin-top: 8px; max-height: 220px; overflow: auto; }
+.bindings ul, .bindings ol { list-style: none; display: grid; gap: 4px; margin-top: 8px; max-height: 220px; overflow: auto; }
+#midiLog li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#midiLog li:first-child { color: var(--ink); }
 .bindings li { display: grid; grid-template-columns: 130px 1fr auto; gap: 8px; font-size: 12px; align-items: baseline; }
 .bind-control { font-family: var(--mono); color: var(--muted); }
 .link { border: 0; background: none; padding: 0; text-decoration: underline; color: var(--muted); font-size: 12px; }

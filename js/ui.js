@@ -618,7 +618,13 @@ export function buildUI(inst, midi, { wake }) {
   };
   midi.onChange = paintMidi;
   let blink = 0;
+  const paintSeen = () => {
+    if (!$('midiSeen').open || !midi.recent.length) return;
+    $('midiLog').replaceChildren(...midi.recent.map((m) => el('li', {}, el('span', { text: m.what }), el('span', { text: m.did }))));
+  };
+  $('midiSeen').addEventListener('toggle', paintSeen);
   midi.onActivity = () => {
+    paintSeen();
     $('midiPill').classList.add('active');
     clearTimeout(blink);
     blink = setTimeout(() => $('midiPill').classList.remove('active'), 120);

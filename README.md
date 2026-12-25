@@ -220,6 +220,10 @@ Change where the chord octave starts under Controller. For everything else,
 turn on **Learn**, click any outlined control, then move a knob or hit a pad.
 Assignments are remembered in the browser.
 
+If the controller does something unexpected, open **What the controller is
+sending** under Controller. It lists each message as it arrives and what
+Notia did with it.
+
 To drive other instruments, choose an output under **Send notes to**. Each
 module sends on its own channel.
 

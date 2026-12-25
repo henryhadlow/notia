@@ -1,6 +1,7 @@
 // Web MIDI: controller in, one channel out per module, and a learnable mapping.
 
 import { MODULES, PARAMS } from './engine.js';
+import { noteName } from './harmony.js';
 
 export const MODULE_CHANNELS = { keys: 0, bass: 1, arp: 2, pad: 3, lead: 4 }; // MIDI channels 1-5
 
@@ -74,6 +75,7 @@ export class Midi {
     this.onChange = () => {};
     this.onActivity = () => {};
     this.downNotes = new Map(); // "ch:note" -> how to release it
+    this.recent = []; // the last few messages received, newest first, for the monitor
     this.load();
   }
 
@@ -166,12 +168,30 @@ export class Midi {
     const [status, d1, d2 = 0] = data;
     const kind = status & 0xf0;
     const ch = (status & 0x0f) + 1;
-    if (kind === 0x90 && d2 > 0) this.noteIn(ch, d1, d2 / 127, true);
-    else if (kind === 0x80 || kind === 0x90) this.noteIn(ch, d1, 0, false);
-    else if (kind === 0xb0) this.ccIn(d1, d2 / 127);
-    else if (kind === 0xe0) this.inst.setBend((((d2 << 7) | d1) - 8192) / 8192 * 2);
-    else return;
+    if (kind === 0x90 && d2 > 0) {
+      const did = this.noteIn(ch, d1, d2 / 127, true);
+      this.note(`note:${ch}:${d1}`, `${ch === 10 ? 'Pad' : 'Key'} ${noteName(d1 % 12)}${Math.floor(d1 / 12) - 1} (note ${d1}, channel ${ch})`, did);
+    } else if (kind === 0x80 || kind === 0x90) {
+      this.noteIn(ch, d1, 0, false);
+    } else if (kind === 0xb0) {
+      const did = this.ccIn(d1, d2 / 127);
+      this.note(`cc:${d1}`, `Control ${d1} at ${d2}`, did, true);
+    } else if (kind === 0xe0) {
+      this.inst.setBend((((d2 << 7) | d1) - 8192) / 8192 * 2);
+      this.note('bend', 'Pitch bend', 'Bend', true);
+    } else {
+      return;
+    }
     this.onActivity();
+  }
+
+  // Keep a short record of what arrived and what it did. A knob sends a
+  // stream of values, so those update one line instead of filling the list.
+  note(id, what, did, merge = false) {
+    const entry = { id, what, did: did || 'nothing' };
+    if (merge && this.recent[0]?.id === id) this.recent[0] = entry;
+    else this.recent.unshift(entry);
+    this.recent.length = Math.min(this.recent.length, 12);
   }
 
   bind(control) {
@@ -184,12 +204,19 @@ export class Midi {
 
   ccIn(cc, value) {
     const control = `cc:${cc}`;
-    if (this.learning) return this.bind(control);
+    if (this.learning) return this.learned(control);
     const target = this.map[control];
-    if (!target) return;
+    if (!target) return 'nothing assigned';
     if (target === 'strum') this.inst.strumTo(value);
     else if (target.startsWith('act:')) this.inst.action(target.slice(4), value >= 0.5, 0.8);
     else this.inst.setNormalized(target, value);
+    return targetLabel(target);
+  }
+
+  learned(control) {
+    const label = targetLabel(this.learning);
+    this.bind(control);
+    return `now assigned to ${label}`;
   }
 
   noteIn(ch, note, vel, on) {
@@ -200,7 +227,7 @@ export class Midi {
       return release?.();
     }
     const control = `note:${ch}:${note}`;
-    if (this.learning) return this.bind(control);
+    if (this.learning) return this.learned(control);
 
     const inst = this.inst;
     const target = this.map[control];
@@ -212,21 +239,27 @@ export class Midi {
       } else {
         inst.cycle(target); // pads toggle switches and step through choices
       }
-      return;
+      return targetLabel(target);
     }
-    if (ch === 10) return; // unmapped drum pads do nothing
+    if (ch === 10) return 'nothing assigned'; // unmapped drum pads do nothing
 
     // Keyboard zones, counted from the base note.
     const offset = note - this.base;
     if (offset >= 0 && offset < 12) {
       inst.pressKey(offset, vel);
       this.downNotes.set(id, () => inst.releaseKey(offset));
-    } else if (offset >= 12) {
+      return `Chord key ${offset + 1}`;
+    }
+    if (offset >= 12) {
       inst.leadOn(note, vel); // everything above the chord keys is a melody keyboard
       this.downNotes.set(id, () => inst.leadOff(note));
-    } else if (offset >= -12 && offset < 0) {
-      inst.set('tonic', offset + 12);
+      return 'Lead note';
     }
+    if (offset >= -12) {
+      inst.set('tonic', offset + 12);
+      return `Home key set to ${noteName(offset + 12)}`;
+    }
+    return 'nothing (below the home-key octave)';
   }
 
   // ---- output (this object is also a sink for the instrument) -------------
