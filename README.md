@@ -208,12 +208,13 @@ works. Out of the box:
 | On the controller | Does |
 |---|---|
 | Twelve keys from C3 | Chord keys |
-| The octave above | Strum strings. With the plate set to Lead, every key above the chord keys plays melody instead |
+| Every key above | Lead: a melody over the chords |
 | The octave below | Sets the home key |
-| Mod wheel | Chord size dial |
+| Mod wheel or strip | Strums: sweep it and it plucks each string it passes, so a fast sweep is a strum and a slow one picks the chord out |
 | Pitch bend | Bends everything |
 | Sustain pedal | Hold |
 | Pads 1 to 8 (notes 36 to 43, channel 10) | Bass root, bass alternate, Shift, major/minor, Keys, Bass, Arp, Pad on or off |
+| Knob 1 | Chord size dial, once you choose a profile with knobs under Controller |
 
 Change where the chord octave starts under Controller. For everything else,
 turn on **Learn**, click any outlined control, then move a knob or hit a pad.
@@ -224,21 +225,21 @@ module sends on its own channel.
 
 ### Which controller
 
-A 25-key controller covers a chord octave plus a strum octave, which is all
-the layout needs. A 37-key one adds the home-key octave below.
+A 25-key controller covers a chord octave plus an octave of lead, with the
+strum on the mod wheel or strip. A 37-key one gives two octaves of lead, or
+one plus the home-key octave below.
 
-- **Arturia MiniLab 37** is the best fit: its keys run C2 to C5, which is
-  exactly the default layout (home key, chords, strum), and it has the same
-  knobs, faders and pads as the MiniLab 3. For two octaves of lead, set
-  *Chord keys start at* to C2 and choose the home key on screen.
+- **Arturia MiniLab 37** is the best fit: three octaves give chords at the
+  bottom and two octaves of lead above, once *Chord keys start at* matches
+  its lowest key. It has the same knobs, faders and pads as the MiniLab 3.
 
 - **Arturia MiniLab 3** is the 25-key version: 25 keys, 8 knobs, 4 faders, 8 pads
-  and touch strips for bend and modulation. A fader for voicing and a strip
-  for the chord size dial map well onto this instrument. There is a starting
+  and touch strips for bend and modulation. A fader for voicing, a knob
+  for chord size and a strip to strum map well onto this instrument. There is a starting
   map for it, based on its factory preset; it has not been checked against
   the hardware, so use Learn to correct anything that is off.
 - **Novation Launchkey Mini 37** if you want a third octave, so the home-key
-  selector, chord keys and strum octave are all reachable at once. No faders.
+  selector, chord keys and an octave of lead are all reachable at once. No faders.
 - **Akai MPK mini** if you want the cheapest option with real wheels.
 
 ## Computer keyboard

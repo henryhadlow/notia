@@ -19,6 +19,7 @@ export const ACTIONS = {
 };
 
 export function targetLabel(target) {
+  if (target === 'strum') return 'Strum (sweep across the strings)';
   if (ACTIONS[target]) return ACTIONS[target];
   let m;
   if ((m = /^act:key(\d+)$/.exec(target))) return `Chord key ${+m[1] + 1}`;
@@ -35,14 +36,15 @@ const padMap = () => Object.fromEntries(PADS.map((t, i) => [`note:10:${36 + i}`,
 export const PROFILES = {
   generic: {
     label: 'Generic keyboard',
-    map: { 'cc:1': 'ext', 'cc:64': 'act:sustain', 'cc:7': 'fx.volume', ...padMap() },
+    map: { 'cc:1': 'strum', 'cc:64': 'act:sustain', 'cc:7': 'fx.volume', ...padMap() },
   },
   minilab3: {
     label: 'Arturia MiniLab 3',
     // Knobs 1-8 and faders 1-4 as sent by the factory "Arturia" preset.
+    // Knob 1 is the chord size dial, since the mod strip strums.
     map: {
-      'cc:1': 'ext', 'cc:64': 'act:sustain', ...padMap(),
-      'cc:74': 'fx.filter', 'cc:71': 'fx.drive', 'cc:76': 'fx.delay', 'cc:77': 'fx.reverb',
+      'cc:1': 'strum', 'cc:64': 'act:sustain', ...padMap(),
+      'cc:74': 'ext', 'cc:71': 'fx.filter', 'cc:76': 'fx.delay', 'cc:77': 'fx.reverb',
       'cc:93': 'keys.tone', 'cc:18': 'pad.tone', 'cc:19': 'arp.gate', 'cc:16': 'tempo',
       'cc:82': 'voicing', 'cc:83': 'keys.vol', 'cc:85': 'pad.vol', 'cc:17': 'arp.vol',
     },
@@ -50,9 +52,9 @@ export const PROFILES = {
   eightKnobs: {
     label: 'Eight knobs on CC 70-77',
     map: {
-      'cc:1': 'ext', 'cc:64': 'act:sustain', ...padMap(),
-      'cc:70': 'voicing', 'cc:71': 'fx.filter', 'cc:72': 'fx.delay', 'cc:73': 'fx.reverb',
-      'cc:74': 'keys.vol', 'cc:75': 'bass.vol', 'cc:76': 'arp.vol', 'cc:77': 'pad.vol',
+      'cc:1': 'strum', 'cc:64': 'act:sustain', ...padMap(),
+      'cc:70': 'ext', 'cc:71': 'voicing', 'cc:72': 'fx.filter', 'cc:73': 'fx.delay',
+      'cc:74': 'fx.reverb', 'cc:75': 'keys.vol', 'cc:76': 'bass.vol', 'cc:77': 'arp.vol',
     },
   },
 };
@@ -185,7 +187,8 @@ export class Midi {
     if (this.learning) return this.bind(control);
     const target = this.map[control];
     if (!target) return;
-    if (target.startsWith('act:')) this.inst.action(target.slice(4), value >= 0.5, 0.8);
+    if (target === 'strum') this.inst.strumTo(value);
+    else if (target.startsWith('act:')) this.inst.action(target.slice(4), value >= 0.5, 0.8);
     else this.inst.setNormalized(target, value);
   }
 
@@ -218,11 +221,9 @@ export class Midi {
     if (offset >= 0 && offset < 12) {
       inst.pressKey(offset, vel);
       this.downNotes.set(id, () => inst.releaseKey(offset));
-    } else if (offset >= 12 && inst.state.plate === 'lead') {
+    } else if (offset >= 12) {
       inst.leadOn(note, vel); // everything above the chord keys is a melody keyboard
       this.downNotes.set(id, () => inst.leadOff(note));
-    } else if (offset >= 12 && offset <= 24) {
-      inst.strum(Math.min(11, offset - 12), vel);
     } else if (offset >= -12 && offset < 0) {
       inst.set('tonic', offset + 12);
     }

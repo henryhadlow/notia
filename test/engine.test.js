@@ -282,3 +282,23 @@ test('the lead can be held to a fixed scale', () => {
   inst.leadOn(64);
   assert.deepEqual(sounding('lead'), [64]);
 });
+
+test('a wheel swept across the strings plucks each one it passes, once', () => {
+  const { inst, ons, log } = rig();
+  inst.pressKey(0);
+  inst.releaseKey(0);
+  log.length = 0;
+  inst.strumTo(0); // touching the wheel sounds the string it lands on
+  assert.equal(ons('keys').length, 1);
+  inst.strumTo(0.02); // still on the same string: nothing new
+  assert.equal(ons('keys').length, 1);
+  inst.strumTo(1); // swept to the top: the other eleven, low to high, a moment apart
+  const up = ons('keys').slice(1);
+  assert.equal(up.length, 11);
+  assert.deepEqual(up.map((e) => e.note), [...up.map((e) => e.note)].sort((a, b) => a - b));
+  assert.ok(up[10].time > up[0].time);
+  inst.strumTo(0.5); // and back down, high to low
+  const down = ons('keys').slice(12);
+  assert.equal(down.length, 5);
+  assert.ok(down[0].note > down[4].note);
+});

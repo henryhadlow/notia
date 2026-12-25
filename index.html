@@ -110,7 +110,7 @@
       <p id="plateHint"></p>
     </div>
     <div class="touch-row">
-      <div class="strum" id="strum" aria-label="Strum plate"></div>
+      <div class="strum" id="strum" data-learn="strum" aria-label="Strum plate"></div>
       <div class="leadkeys" id="leadkeys" aria-label="Lead keyboard" hidden></div>
       <div class="basspads">
         <button type="button" class="btn pad-btn" id="bassRoot" data-learn="act:bassRoot">Bass<strong id="bassRootName">C</strong><small>root</small></button>
@@ -172,7 +172,6 @@
           <dt><kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>T</kbd> <kbd>G</kbd> <kbd>Y</kbd> <kbd>H</kbd> <kbd>U</kbd> <kbd>J</kbd></dt><dd>The twelve chord keys</dd>
           <dt><kbd>1</kbd> to <kbd>6</kbd></dt><dd>Chord size dial</dd>
           <dt><kbd>Shift</kbd></dt><dd>Second chord for the next key</dd>
-          <dt><kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd> <kbd>0</kbd> <kbd>-</kbd></dt><dd>Hold for a major, minor, dominant, sus or dim chord on any key</dd>
           <dt><kbd>Space</kbd></dt><dd>Hold on or off</dd>
           <dt><kbd>Z</kbd> to <kbd>/</kbd></dt><dd>Strum strings 1 to 10, or ten lead notes from C4 when the plate is set to Lead</dd>
           <dt><kbd>K</kbd> <kbd>L</kbd></dt><dd>Bass root and alternate</dd>
@@ -186,12 +185,13 @@
         <h3>MIDI keyboard</h3>
         <dl>
           <dt>Chord octave</dt><dd>Twelve keys from the note chosen above (C3 by default) play chords</dd>
-          <dt>Octave above</dt><dd>Strum strings, low to high. Set the plate to Lead and every key above the chords plays melody instead</dd>
+          <dt>Every key above</dt><dd>Lead: a melody over the chords</dd>
           <dt>Octave below</dt><dd>Sets the home key</dd>
-          <dt>Mod wheel</dt><dd>Chord size dial</dd>
+          <dt>Mod wheel or strip</dt><dd>Strums: sweep it to cross the strings</dd>
           <dt>Pitch bend</dt><dd>Bends every module</dd>
           <dt>Sustain pedal</dt><dd>Hold</dd>
           <dt>Pads 1 to 8</dt><dd>Bass root, bass alternate, Shift, major or minor, then Keys, Bass, Arp and Pad on or off</dd>
+          <dt>Knob 1</dt><dd>Chord size dial, once a knob profile is chosen under Controller</dd>
         </dl>
         <p>Each module sends on its own channel: Keys 1, Bass 2, Arp 3, Pad 4, Lead 5.</p>
       </div>

@@ -6,6 +6,7 @@ import { chordFor, voiceChord, strumNotes, bassNotes, sameChord, snapNote, mod, 
 
 export const MODULES = ['keys', 'bass', 'arp', 'pad', 'lead'];
 
+const STRUM_STRINGS = 12;
 export const RATES = { '1/4': 1, '1/8': 0.5, '1/8T': 1 / 3, '1/16': 0.25, '1/16T': 1 / 6, '1/32': 0.125 };
 
 // Four steps to the beat. R root, A alternate note, O root an octave up.
@@ -74,7 +75,7 @@ export const PARAMS = {
   'arp.rate': pick(Object.keys(RATES), 'Arp rate'),
   'arp.range': int(1, 3, 'Arp range'),
   'arp.gate': float(0.1, 1, 'Arp gate'),
-  'plate': pick(['strum', 'lead'], 'Upper keys'),
+  'plate': pick(['strum', 'lead'], 'Strum or lead plate'),
   'lead.snap': pick(['free', 'scale', 'chord'], 'Lead notes'),
   'lead.scale': pick(LEAD_SCALE_NAMES, 'Lead scale'),
 };
@@ -119,6 +120,7 @@ export class Instrument {
     this.shift = false;
     this.sounding = { keys: new Set(), bass: new Set(), pad: new Set() };
     this.bassPads = { root: false, alt: false };
+    this.strumAt = null; // the string a strumming wheel or strip was last on
     this.leadDown = new Map(); // key played -> { out, vel, start, taped }
 
     this.t0 = 0; // clock time of beat zero
@@ -381,7 +383,7 @@ export class Instrument {
 
   strumNotes() {
     const chord = this.active?.chord ?? this.last;
-    return chord ? strumNotes(chord, { centre: this.state.voicing, count: 12 }) : [];
+    return chord ? strumNotes(chord, { centre: this.state.voicing, count: STRUM_STRINGS }) : [];
   }
 
   strum(index, vel = 0.7, time, { fromLoop = false } = {}) {
@@ -392,6 +394,19 @@ export class Instrument {
     this.play('keys', note + 12 * this.state.keys.octave, vel, t, STRUM_RING);
     if (!fromLoop) this.record({ kind: 'strum', index, vel }, t);
     this.emit('strum', index);
+  }
+
+  // A wheel or touch strip swept across the strings (0 to 1, low string to
+  // high). Every string it passes is plucked, a moment apart, so a quick
+  // sweep is a strum and a slow one picks the chord out note by note.
+  strumTo(pos, vel = 0.7) {
+    const at = Math.max(0, Math.min(STRUM_STRINGS - 1, Math.floor(pos * STRUM_STRINGS)));
+    const from = this.strumAt;
+    this.strumAt = at;
+    if (from === null) return this.strum(at, vel);
+    const step = Math.sign(at - from);
+    const now = this.clock.now();
+    for (let i = from + step, n = 0; step && i !== at + step; i += step, n++) this.strum(i, vel, now + n * 0.012);
   }
 
   bassPad(which, on, time, { fromLoop = false } = {}) {
