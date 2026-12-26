@@ -222,6 +222,7 @@ works. Out of the box:
 | Sustain pedal | Hold |
 | Pads 1 to 8 (notes 36 to 43, channel 10) | Shift, bass root, bass alternate, then a pad each for chord size 13, 3, 7, 9 and 11 |
 | Knob 1 | Chord size dial, once you choose a profile with knobs under Controller |
+| Shift with pads 4 to 8 (CC 105 to 109, Arturia map) | Keys, Bass, Arp, Pad and Lead on or off |
 
 Change where the chord octave starts under Controller. For everything else,
 turn on **Learn**, click any outlined control, then move a knob or hit a pad.

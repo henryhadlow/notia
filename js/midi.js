@@ -46,11 +46,13 @@ export const PROFILES = {
     label: 'Arturia MiniLab 3',
     // Knobs 1-8 and faders 1-4 as sent by the factory "Arturia" preset.
     // Knob 1 is the chord size dial, since the mod strip strums.
+    // Shift with pads 4-8 sends CC 105-109: a switch for each module.
     map: {
       'cc:1': 'strum', 'cc:64': 'act:sustain', ...padMap(),
       'cc:74': 'ext', 'cc:71': 'fx.filter', 'cc:76': 'fx.delay', 'cc:77': 'fx.reverb',
       'cc:93': 'keys.tone', 'cc:18': 'pad.tone', 'cc:19': 'arp.gate', 'cc:16': 'tempo',
       'cc:82': 'voicing', 'cc:83': 'keys.vol', 'cc:85': 'pad.vol', 'cc:17': 'arp.vol',
+      'cc:105': 'keys.on', 'cc:106': 'bass.on', 'cc:107': 'arp.on', 'cc:108': 'pad.on', 'cc:109': 'lead.on',
     },
   },
   eightKnobs: {
@@ -78,6 +80,7 @@ export class Midi {
     this.onChange = () => {};
     this.onActivity = () => {};
     this.downNotes = new Map(); // "ch:note" -> how to release it
+    this.ccDown = new Set(); // controls currently past halfway, to spot a button being pressed
     this.recent = []; // the last few messages received, newest first, for the monitor
     this.load();
   }
@@ -208,10 +211,15 @@ export class Midi {
 
   ccIn(cc, value) {
     const control = `cc:${cc}`;
+    const pressed = value >= 0.5 && !this.ccDown.has(cc);
+    if (value >= 0.5) this.ccDown.add(cc); else this.ccDown.delete(cc);
     if (this.learning) return this.learned(control);
     const target = this.map[control];
     if (!target) return 'nothing assigned';
-    if (target === 'strum') this.inst.strumTo(value);
+    // A button sends a high value when pressed and 0 when let go. For an on/off
+    // setting each press flips it, and letting go does nothing.
+    if (PARAMS[target]?.type === 'bool') { if (pressed) this.inst.cycle(target); }
+    else if (target === 'strum') this.inst.strumTo(value);
     else if (target.startsWith('act:')) this.inst.action(target.slice(4), value >= 0.5, 0.8);
     else this.inst.setNormalized(target, value);
     return targetLabel(target);
