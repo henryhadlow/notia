@@ -302,3 +302,15 @@ test('a wheel swept across the strings plucks each one it passes, once', () => {
   assert.equal(down.length, 5);
   assert.ok(down[0].note > down[4].note);
 });
+
+test('a pad can jump straight to one chord size', () => {
+  const { inst } = rig();
+  inst.pressKey(0);
+  inst.action('ext3', true);
+  assert.equal(inst.state.ext, 3);
+  assert.equal(inst.active.chord.symbol, 'Cmaj9'); // the held chord follows, as it does with the dial
+  inst.action('ext3', false); // letting go of the pad leaves it there
+  assert.equal(inst.state.ext, 3);
+  inst.action('ext1', true);
+  assert.equal(inst.active.chord.symbol, 'C');
+});

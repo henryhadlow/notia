@@ -472,6 +472,7 @@ export class Instrument {
     else if (name === 'tap') { if (on) this.tap(); }
     else if (name === 'repeat') { for (const s of this.sinks) s.repeat?.(on, this.spb() / 2); this.emit('repeat', on); }
     else if (name === 'panic') { if (on) this.panic(); }
+    else if ((m = /^ext(\d)$/.exec(name))) { if (on) this.set('ext', +m[1]); }
     else if ((m = /^key(\d+)$/.exec(name))) on ? this.pressKey(+m[1], vel) : this.releaseKey(+m[1]);
     else if ((m = /^strum(\d+)$/.exec(name))) { if (on) this.strum(+m[1], vel); }
     else if ((m = /^loopRec(\d)$/.exec(name))) { if (on) this.loopRec(+m[1]); }

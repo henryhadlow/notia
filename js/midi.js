@@ -1,7 +1,7 @@
 // Web MIDI: controller in, one channel out per module, and a learnable mapping.
 
 import { MODULES, PARAMS } from './engine.js';
-import { noteName } from './harmony.js';
+import { EXT_LABELS, noteName } from './harmony.js';
 
 export const MODULE_CHANNELS = { keys: 0, bass: 1, arp: 2, pad: 3, lead: 4 }; // MIDI channels 1-5
 
@@ -23,6 +23,7 @@ export function targetLabel(target) {
   if (target === 'strum') return 'Strum (sweep across the strings)';
   if (ACTIONS[target]) return ACTIONS[target];
   let m;
+  if ((m = /^act:ext(\d)$/.exec(target))) return `Chord size ${EXT_LABELS[+m[1]]}`;
   if ((m = /^act:key(\d+)$/.exec(target))) return `Chord key ${+m[1] + 1}`;
   if ((m = /^act:strum(\d+)$/.exec(target))) return `Strum string ${+m[1] + 1}`;
   return PARAMS[target]?.label ?? target;
@@ -31,7 +32,9 @@ export function targetLabel(target) {
 // Starting points. Keys are "cc:<number>" or "note:<channel 1-16>:<number>".
 // Pads are assumed to send notes 36-43 on channel 10, which is the factory
 // default on most small controllers. Anything that differs can be re-learned.
-const PADS = ['act:bassRoot', 'act:bassAlt', 'act:shift', 'minor', 'keys.on', 'bass.on', 'arp.on', 'pad.on'];
+// Shift and the two basses, then a pad for each chord size: 13 on pad 4 and
+// 3, 7, 9, 11 along pads 5 to 8 (the number is the dial position).
+const PADS = ['act:shift', 'act:bassRoot', 'act:bassAlt', 'act:ext5', 'act:ext1', 'act:ext2', 'act:ext3', 'act:ext4'];
 const padMap = () => Object.fromEntries(PADS.map((t, i) => [`note:10:${36 + i}`, t]));
 
 export const PROFILES = {
@@ -137,7 +140,8 @@ export class Midi {
     if (notify) this.onChange();
   }
 
-  setProfile(name) {
+  // Also how a learned map is thrown away: choose the same profile again.
+  setProfile(name = this.profile) {
     if (!(name in PROFILES)) return;
     this.profile = name;
     this.map = { ...PROFILES[name].map };

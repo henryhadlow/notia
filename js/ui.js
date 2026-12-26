@@ -212,7 +212,7 @@ export function buildUI(inst, midi, { wake }) {
   const angleFor = (level) => -135 + level * (270 / (EXT_LABELS.length - 1));
   EXT_LABELS.forEach((label, i) => {
     const a = (angleFor(i) - 90) * Math.PI / 180;
-    const b = el('button', { type: 'button', class: 'dial-tick', text: label, tabIndex: -1 });
+    const b = el('button', { type: 'button', class: 'dial-tick', text: label, tabIndex: -1, 'data-learn': `act:ext${i}` });
     b.style.left = `${50 + Math.cos(a) * 50}%`;
     b.style.top = `${50 + Math.sin(a) * 50}%`;
     b.addEventListener('click', () => inst.set('ext', i));
@@ -570,6 +570,7 @@ export function buildUI(inst, midi, { wake }) {
   for (let n = 24; n <= 84; n += 12) midiBase.append(el('option', { value: String(n), text: midiNoteName(n) }));
   midiOut.addEventListener('change', () => midi.setOutput(midiOut.value));
   midiProfile.addEventListener('change', () => midi.setProfile(midiProfile.value));
+  $('midiReset').addEventListener('click', () => midi.setProfile());
   midiBase.addEventListener('change', () => midi.setBase(Number(midiBase.value)));
 
   let midiError = null;

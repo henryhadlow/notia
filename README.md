@@ -213,12 +213,15 @@ works. Out of the box:
 | Mod wheel or strip | Strums: sweep it and it plucks each string it passes, so a fast sweep is a strum and a slow one picks the chord out |
 | Pitch bend | Bends everything |
 | Sustain pedal | Hold |
-| Pads 1 to 8 (notes 36 to 43, channel 10) | Bass root, bass alternate, Shift, major/minor, Keys, Bass, Arp, Pad on or off |
+| Pads 1 to 8 (notes 36 to 43, channel 10) | Shift, bass root, bass alternate, then a pad each for chord size 13, 3, 7, 9 and 11 |
 | Knob 1 | Chord size dial, once you choose a profile with knobs under Controller |
 
 Change where the chord octave starts under Controller. For everything else,
 turn on **Learn**, click any outlined control, then move a knob or hit a pad.
-Assignments are remembered in the browser.
+Click a number on the chord size dial to give that one size its own pad.
+Assignments are remembered in the browser, so a change to the starting maps
+only reaches you after **Reset to the starting map** under Current
+assignments.
 
 If the controller does something unexpected, open **What the controller is
 sending** under Controller. It lists each message as it arrives and what
