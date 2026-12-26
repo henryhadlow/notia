@@ -270,3 +270,15 @@ test('a fixed scale spells its own notes', () => {
     }
   }
 });
+
+test('static lead makes C the root of whatever chord is playing', () => {
+  for (let key = 0; key < 12; key++) {
+    const chord = chordFor(C, key, { level: 2 });
+    const shift = snapNote(60, chord, C, 'static') - 60;
+    assert.equal(mod(60 + shift, 12), chord.root);
+    assert.ok(shift >= -5 && shift <= 6);
+    // Every key keeps its own note, and all of them move together.
+    for (let n = 48; n <= 84; n++) assert.equal(snapNote(n, chord, C, 'static'), n + shift);
+  }
+  assert.equal(snapNote(60, null, { ...C, tonic: 5 }, 'static'), 65); // no chord yet: the home note
+});

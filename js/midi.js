@@ -51,7 +51,7 @@ export const PROFILES = {
       'cc:1': 'strum', 'cc:64': 'act:sustain', ...padMap(),
       'cc:74': 'fx.filter', 'cc:71': 'fx.drive', 'cc:76': 'fx.tape', 'cc:77': 'fx.delay',
       'cc:93': 'fx.reverb', 'cc:18': 'voicing', 'cc:19': 'tempo', 'cc:16': 'swing',
-      'cc:82': 'ext', 'cc:83': 'keys.vol', 'cc:85': 'pad.vol', 'cc:17': 'arp.vol',
+      'cc:82': 'keys.vol', 'cc:83': 'bass.vol', 'cc:85': 'arp.vol', 'cc:17': 'pad.vol',
       'cc:105': 'keys.on', 'cc:106': 'bass.on', 'cc:107': 'arp.on', 'cc:108': 'pad.on', 'cc:109': 'lead.on',
     },
   },

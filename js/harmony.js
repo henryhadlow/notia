@@ -343,12 +343,14 @@ export const LEAD_SCALES = {
   batiMajor: { label: 'Bati major', group: 'Ethiopian', steps: [0, 4, 5, 7, 11] },
   ambassel: { label: 'Ambassel', group: 'Ethiopian', steps: [0, 1, 5, 7, 8] },
   anchihoye: { label: 'Anchihoye', group: 'Ethiopian', steps: [0, 1, 5, 6, 9] },
+  lydianDominant: { label: 'Lydian dominant', group: 'Further afield', steps: [0, 2, 4, 6, 7, 9, 10] },
   harmonicMinor: { label: 'Harmonic minor', group: 'Further afield', steps: [0, 2, 3, 5, 7, 8, 11] },
   freygish: { label: 'Freygish (phrygian dominant)', group: 'Further afield', steps: [0, 1, 4, 5, 7, 8, 10] },
   doubleHarmonic: { label: 'Double harmonic', group: 'Further afield', steps: [0, 1, 4, 5, 7, 8, 11] },
   insen: { label: 'In-sen', group: 'Further afield', steps: [0, 1, 5, 7, 10] },
   wholeTone: { label: 'Whole tone', group: 'Further afield', steps: [0, 2, 4, 6, 8, 10] },
   diminished: { label: 'Diminished (half, whole)', group: 'Further afield', steps: [0, 1, 3, 4, 6, 7, 9, 10] },
+  thirdMode: { label: 'Third mode (Messiaen)', group: 'Further afield', steps: [0, 2, 3, 4, 6, 7, 8, 10, 11] },
 };
 export const LEAD_SCALE_NAMES = ['chord', ...Object.keys(LEAD_SCALES)];
 
@@ -377,11 +379,14 @@ export function scaleSpelling(tonic, name) {
 }
 
 // Move a played note to the nearest one that fits (the lower one on a tie).
-//   mode:  'free' (leave it alone) | 'scale' | 'chord' (chord tones only)
+//   mode:  'free' (leave it alone) | 'static' (every key works, but C is always
+//          the root of the chord) | 'scale' | 'chord' (chord tones only)
 //   scale: in scale mode, 'chord' (the scale that fits the chord) or a name
 //          from LEAD_SCALES
 export function snapNote(note, chord, settings, mode = 'scale', scale = 'chord') {
   if (mode === 'free') return note;
+  // Shift by whichever way round is shorter, so the tune stays in its register.
+  if (mode === 'static') return note + mod((chord ? chord.root : settings.tonic) + 5, 12) - 5;
   const fixed = LEAD_SCALES[scale];
   const pcs = mode === 'chord'
     ? (chord ? chord.pcs : [0, settings.minor ? 3 : 4, 7].map((i) => mod(settings.tonic + i, 12)))

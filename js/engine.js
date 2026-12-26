@@ -76,7 +76,7 @@ export const PARAMS = {
   'arp.range': int(1, 3, 'Arp range'),
   'arp.gate': float(0.1, 1, 'Arp gate'),
   'plate': pick(['strum', 'lead'], 'Strum or lead plate'),
-  'lead.snap': pick(['free', 'scale', 'chord'], 'Lead notes'),
+  'lead.snap': pick(['free', 'static', 'scale', 'chord'], 'Lead notes'),
   'lead.scale': pick(LEAD_SCALE_NAMES, 'Lead scale'),
 };
 for (const m of MODULES) {

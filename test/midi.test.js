@@ -43,7 +43,7 @@ test('the MiniLab knobs and faders each move their own setting', () => {
   midi.setProfile('minilab3');
   const expected = {
     74: 'fx.filter', 71: 'fx.drive', 76: 'fx.tape', 77: 'fx.delay', 93: 'fx.reverb', 18: 'voicing', 19: 'tempo', 16: 'swing',
-    82: 'ext', 83: 'keys.vol', 85: 'pad.vol', 17: 'arp.vol',
+    82: 'keys.vol', 83: 'bass.vol', 85: 'arp.vol', 17: 'pad.vol',
   };
   for (const [cc, path] of Object.entries(expected)) {
     midi.receive([0xb0, Number(cc), 0]);

@@ -469,7 +469,7 @@ export function buildUI(inst, midi, { wake, notebook, forgetNotes }) {
     }
     if (m === 'lead') {
       const snap = el('div', { class: 'seg', 'data-learn': 'lead.snap', role: 'group', 'aria-label': 'Lead notes' });
-      segmented(snap, 'lead.snap', [['free', 'Free'], ['scale', 'Scale'], ['chord', 'Chord']]);
+      segmented(snap, 'lead.snap', [['free', 'Real'], ['static', 'Static'], ['scale', 'Scale'], ['chord', 'Chord']]);
       // Which scale "Scale" means: the one that fits each chord, or one fixed on the home note.
       const groups = [...new Set(Object.values(LEAD_SCALES).map((s) => s.group))];
       const scale = el('select', { id: 'c-lead-scale' },
@@ -485,6 +485,7 @@ export function buildUI(inst, midi, { wake, notebook, forgetNotes }) {
         scale.value = name;
         scaleCtl.hidden = v !== 'scale';
         note.textContent = v === 'free' ? 'Every key plays its own note.'
+          : v === 'static' ? 'Every key works, shifted so that C is always the root of the chord.'
           : v === 'chord' ? 'Keys move to the nearest note of the chord.'
             : fixed ? `Keys move to the nearest note of ${TONIC_NAMES[state.tonic]} ${fixed.label.replace(/ \(.*/, '').toLowerCase()}, whatever the chord.`
               : 'Keys move to the nearest note of the scale that fits the chord.';

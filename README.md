@@ -161,7 +161,10 @@ keyboard. Notes sound for as long as you hold them, and each key shows the
 note it will play over the current chord. The Lead module chooses how much
 help you get:
 
-- *Free*: every key plays its own note.
+- *Real*: every key plays its own note.
+- *Static*: every key works, but the keyboard is shifted so that C is always
+  the root of the chord. One lick played on the same keys follows the chords
+  round. Only the root moves, so over a minor chord play E♭ for the third.
 - *Scale*: keys move to the nearest note of the scale that fits the chord.
   A chord from the home key uses the home scale; a chord from outside it
   brings its own (over E7 in C major the G key plays G♯).
@@ -177,7 +180,7 @@ played over a whole tune:
 | Everyday | major pentatonic, minor pentatonic, blues, major blues |
 | Modes | dorian, phrygian, lydian, mixolydian |
 | Ethiopian | tizita minor, bati major, ambassel, anchihoye (tizita major and bati minor are the two pentatonics above) |
-| Further afield | harmonic minor, freygish, double harmonic, in-sen, whole tone, diminished |
+| Further afield | lydian dominant, harmonic minor, freygish, double harmonic, in-sen, whole tone, diminished, Messiaen's third mode |
 
 The Ethiopian scales are the usual equal-tempered spellings; the real
 tunings sit between the piano's notes. A mode of the home key is rarely
@@ -222,7 +225,7 @@ works. Out of the box:
 | Sustain pedal | Hold |
 | Pads 1 to 8 (notes 36 to 43, channel 10) | Shift, bass root, bass alternate, then a pad each for chord size 13, 3, 7, 9 and 11 |
 | Knobs 1 to 8 (Arturia map) | Filter, Drive, Tape, Delay, Reverb, Voicing, Tempo, Swing |
-| Faders 1 to 4 (Arturia map) | Chord size, then Keys, Pad and Arp volume |
+| Faders 1 to 4 (Arturia map) | Keys, Bass, Arp and Pad volume |
 | Shift with pads 4 to 8 (CC 105 to 109, Arturia map) | Keys, Bass, Arp, Pad and Lead on or off |
 
 Change where the chord octave starts under Controller. For everything else,
@@ -250,9 +253,9 @@ one plus the home-key octave below.
   its lowest key. It has the same knobs, faders and pads as the MiniLab 3.
 
 - **Arturia MiniLab 3** is the 25-key version: 25 keys, 8 knobs, 4 faders, 8 pads
-  and touch strips for bend and modulation. A fader for
-  chord size, a knob for voicing and a strip to strum map well onto this instrument. There is a starting
-  map for it, based on its factory preset; it has not been checked against
+  and touch strips for bend and modulation. Faders for
+  the volumes, a pad for each chord size and a strip to strum map well onto
+  this instrument. There is a starting map for it, based on its factory preset; it has not been checked against
   the hardware, so use Learn to correct anything that is off.
 - **Novation Launchkey Mini 37** if you want a third octave, so the home-key
   selector, chord keys and an octave of lead are all reachable at once. No faders.
