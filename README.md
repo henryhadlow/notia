@@ -221,7 +221,8 @@ works. Out of the box:
 | Pitch bend | Bends everything |
 | Sustain pedal | Hold |
 | Pads 1 to 8 (notes 36 to 43, channel 10) | Shift, bass root, bass alternate, then a pad each for chord size 13, 3, 7, 9 and 11 |
-| Knob 1 | Chord size dial, once you choose a profile with knobs under Controller |
+| Knobs 1 to 8 (Arturia map) | Filter, Drive, Tape, Delay, Reverb, Voicing, Tempo, Swing |
+| Faders 1 to 4 (Arturia map) | Chord size, then Keys, Pad and Arp volume |
 | Shift with pads 4 to 8 (CC 105 to 109, Arturia map) | Keys, Bass, Arp, Pad and Lead on or off |
 
 Change where the chord octave starts under Controller. For everything else,
@@ -249,8 +250,8 @@ one plus the home-key octave below.
   its lowest key. It has the same knobs, faders and pads as the MiniLab 3.
 
 - **Arturia MiniLab 3** is the 25-key version: 25 keys, 8 knobs, 4 faders, 8 pads
-  and touch strips for bend and modulation. A fader for voicing, a knob
-  for chord size and a strip to strum map well onto this instrument. There is a starting
+  and touch strips for bend and modulation. A fader for
+  chord size, a knob for voicing and a strip to strum map well onto this instrument. There is a starting
   map for it, based on its factory preset; it has not been checked against
   the hardware, so use Learn to correct anything that is off.
 - **Novation Launchkey Mini 37** if you want a third octave, so the home-key

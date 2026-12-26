@@ -45,13 +45,13 @@ export const PROFILES = {
   minilab3: {
     label: 'Arturia MiniLab 3',
     // Knobs 1-8 and faders 1-4 as sent by the factory "Arturia" preset.
-    // Knob 1 is the chord size dial, since the mod strip strums.
+    // The effects run along the knobs in the order the sound passes through them.
     // Shift with pads 4-8 sends CC 105-109: a switch for each module.
     map: {
       'cc:1': 'strum', 'cc:64': 'act:sustain', ...padMap(),
-      'cc:74': 'ext', 'cc:71': 'fx.filter', 'cc:76': 'fx.delay', 'cc:77': 'fx.reverb',
-      'cc:93': 'keys.tone', 'cc:18': 'pad.tone', 'cc:19': 'arp.gate', 'cc:16': 'tempo',
-      'cc:82': 'voicing', 'cc:83': 'keys.vol', 'cc:85': 'pad.vol', 'cc:17': 'arp.vol',
+      'cc:74': 'fx.filter', 'cc:71': 'fx.drive', 'cc:76': 'fx.tape', 'cc:77': 'fx.delay',
+      'cc:93': 'fx.reverb', 'cc:18': 'voicing', 'cc:19': 'tempo', 'cc:16': 'swing',
+      'cc:82': 'ext', 'cc:83': 'keys.vol', 'cc:85': 'pad.vol', 'cc:17': 'arp.vol',
       'cc:105': 'keys.on', 'cc:106': 'bass.on', 'cc:107': 'arp.on', 'cc:108': 'pad.on', 'cc:109': 'lead.on',
     },
   },
