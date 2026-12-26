@@ -200,6 +200,13 @@ chord and its length rounds to whole bars when you press Finish. Press Add
 while it plays to layer more on top. Play on another slot switches at the next
 bar line.
 
+Notebook: writes down each chord you play, in order, so a progression you
+stumble on is still there afterwards. A few seconds of silence starts a new
+line and a change of home key starts a new section. Repeating a chord adds
+nothing, and changing the chord size while a chord is held corrects the entry.
+Copy puts it on the clipboard as plain text. It is kept in the browser until
+you press Clear. Chords replayed by the looper are not written down.
+
 ## Using a MIDI controller
 
 Press **Connect MIDI** and allow access. Any class-compliant USB controller
@@ -271,6 +278,7 @@ one plus the home-key octave below.
 |---|---|
 | `js/harmony.js` | Chord vocabulary, the degree tables, voicing. Pure functions. |
 | `js/engine.js` | The instrument: settings, modules, scheduler, looper. No browser APIs. |
+| `js/notebook.js` | The notebook: the running list of chords played. |
 | `js/audio.js` | Web Audio synth and effects. |
 | `js/midi.js` | Web MIDI in and out, mappings, Learn. |
 | `js/ui.js`, `js/main.js` | The page and its wiring. |

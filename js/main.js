@@ -4,8 +4,11 @@ import { Instrument } from './engine.js';
 import { AudioEngine } from './audio.js';
 import { Midi } from './midi.js';
 import { buildUI } from './ui.js';
+import { Notebook } from './notebook.js';
+import { TONIC_NAMES } from './harmony.js';
 
 const STORE = 'notia.state.v3'; // bumped whenever the dial positions change meaning
+const NOTES = 'notia.notebook.v1';
 
 const audio = new AudioEngine();
 // One timeline for everything: the audio clock once it exists.
@@ -19,6 +22,16 @@ try {
   const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
   if (saved) inst.loadState({ ...saved, hold: false });
 } catch { /* start from the defaults */ }
+
+// The notebook writes down each chord played by hand.
+let notebook = new Notebook();
+try { notebook = new Notebook(JSON.parse(localStorage.getItem(NOTES) || '[]')); } catch { /* start empty */ }
+inst.on('played', (chord, revised) => {
+  const key = `${TONIC_NAMES[inst.state.tonic]} ${inst.state.minor ? 'minor' : 'major'}`;
+  notebook.add(chord.symbol, key, clock.now(), revised);
+  try { localStorage.setItem(NOTES, JSON.stringify(notebook.lines)); } catch { /* fine without it */ }
+});
+inst.on('chord', (chord) => { if (!chord) notebook.rest(clock.now()); });
 
 let saveTimer = 0;
 inst.on('change', () => {
@@ -48,7 +61,7 @@ for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'])
   window.addEventListener(type, wake, true);
 }
 
-ui = buildUI(inst, midi, { wake });
+ui = buildUI(inst, midi, { wake, notebook, forgetNotes: () => { try { localStorage.removeItem(NOTES); } catch { /* nothing to forget */ } } });
 
 // Scheduler tick. A worker keeps time when the tab is in the background,
 // where ordinary timers are slowed to once a second.
@@ -129,4 +142,4 @@ window.addEventListener('blur', () => {
 });
 
 // Handy from the browser console.
-window.notia = { inst, audio, midi };
+window.notia = { inst, audio, midi, notebook };

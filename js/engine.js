@@ -310,6 +310,7 @@ export class Instrument {
     this.applyVoicing(t, true);
     if (!fromLoop) this.record({ kind: 'chord', chord, vel }, t);
     this.emit('chord', chord);
+    if (!fromLoop) this.emit('played', chord, false); // for the notebook
     if (!wasActive && !fromLoop) this.tick();
   }
 
@@ -339,6 +340,7 @@ export class Instrument {
         a.chord = chord;
         this.last = chord;
         this.emit('chord', chord);
+        this.emit('played', chord, true);
       }
     }
     this.applyVoicing(this.clock.now(), false);

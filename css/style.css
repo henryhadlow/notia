@@ -337,6 +337,9 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; height: 
 .midi-grid { display: grid; gap: 10px; }
 .learn-row { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; margin-top: 12px; }
 .learn-row p { color: var(--muted); font-size: 13px; }
+.notebook-buttons { margin-left: auto; display: flex; gap: 8px; }
+#notes { font: 500 14px/1.8 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: auto; margin: 0; }
+#notes.blank { color: var(--muted); font-size: 13px; }
 .bindings { margin-top: 10px; }
 .bindings summary { font: 500 12px var(--mono); color: var(--muted); cursor: pointer; }
 .bindings ul, .bindings ol { list-style: none; display: grid; gap: 4px; margin-top: 8px; max-height: 220px; overflow: auto; }

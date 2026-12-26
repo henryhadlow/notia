@@ -43,7 +43,7 @@ function paintSymbol(node, symbol) {
   node.classList.toggle('long', symbol.length > 6);
 }
 
-export function buildUI(inst, midi, { wake }) {
+export function buildUI(inst, midi, { wake, notebook, forgetNotes }) {
   const state = inst.state;
   const updaters = new Map(); // path -> [fn]
   const onParam = (path, fn) => {
@@ -619,6 +619,34 @@ export function buildUI(inst, midi, { wake }) {
   };
   midi.onChange = paintMidi;
   let blink = 0;
+  // ---- notebook -------------------------------------------------------------
+  {
+    const page = $('notes');
+    const paintNotes = () => {
+      page.textContent = notebook.empty ? 'Nothing yet. Each chord you play is written down here.' : notebook.text();
+      page.classList.toggle('blank', notebook.empty);
+      $('notesCopy').disabled = $('notesClear').disabled = notebook.empty;
+      page.scrollTop = page.scrollHeight; // keep the newest line in view
+    };
+    notebook.onChange = paintNotes;
+    paintNotes();
+    $('notesClear').addEventListener('click', () => { notebook.clear(); forgetNotes(); });
+    $('notesCopy').addEventListener('click', async () => {
+      const button = $('notesCopy');
+      let ok = true;
+      try { await navigator.clipboard.writeText(notebook.text()); } catch { ok = false; }
+      if (!ok) { // no clipboard here: select the text so it can be copied by hand
+        const range = document.createRange();
+        range.selectNodeContents(page);
+        const sel = getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      button.textContent = ok ? 'Copied' : 'Selected: now copy';
+      setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+    });
+  }
+
   const paintSeen = () => {
     if (!$('midiSeen').open || !midi.recent.length) return;
     $('midiLog').replaceChildren(...midi.recent.map((m) => el('li', {}, el('span', { text: m.what }), el('span', { text: m.did }))));
